@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포인트·마일리지 관리판</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --line: #e7eaf0;
+    --line-soft: #f0f2f6;
+    --text: #18202e;
+    --text-2: #5b6576;
+    --text-3: #8a93a3;
+    --accent: #3b5bdb;
+    --accent-soft: #eef2ff;
+    --red: #e03131;   --red-bg: #fff0f0;   --red-bd: #ffd3d3;
+    --yellow: #b7791f; --yellow-bg: #fff8e6; --yellow-bd: #fde7b0;
+    --green: #2b8a3e; --green-bg: #ecf8ef; --green-bd: #c6ebd0;
+    --c-air: #3b5bdb; --c-hotel: #ae3ec9; --c-card: #f08c00; --c-pay: #12b886;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20, 30, 50, .04), 0 4px 14px rgba(20, 30, 50, .05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Nanum Gothic", "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 20px 32px; }
+
+  /* 헤더 */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #4c6ef5, #15aabf);
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+  }
+  h1 { font-size: 18px; margin: 0; letter-spacing: -0.3px; }
+  .sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--text);
+    border-radius: 10px; padding: 8px 13px; font: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: #f7f8fb; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #3049c4; }
+  .btn.danger { color: var(--red); }
+  .btn:focus-visible, .icon-btn:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: 1.15fr .8fr 1fr 1.45fr; gap: 12px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .kpi { padding: 14px 16px; min-width: 0; }
+  .kpi-label { font-size: 12px; color: var(--text-2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -0.6px; margin: 4px 0 2px; white-space: nowrap; }
+  .kpi-value small { font-size: 14px; font-weight: 700; color: var(--text-2); margin-left: 2px; }
+  .kpi-foot { font-size: 12px; color: var(--text-3); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kpi.warn .kpi-value { color: var(--red); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .mix-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--line-soft); margin: 10px 0 9px; }
+  .mix-bar span { height: 100%; transition: width .3s; }
+  .mix-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; font-size: 12px; color: var(--text-2); }
+  .mix-legend div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mix-legend b { margin-left: auto; font-weight: 600; color: var(--text); }
+
+  /* 목록 */
+  .list-card { overflow: hidden; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tab {
+    border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-2);
+    padding: 6px 11px; border-radius: 8px; cursor: pointer;
+  }
+  .tab:hover { background: #f3f5f9; }
+  .tab.on { background: var(--accent-soft); color: var(--accent); }
+  .tab .cnt { font-weight: 500; color: var(--text-3); margin-left: 3px; }
+  .tab.on .cnt { color: var(--accent); opacity: .7; }
+  .tool-right { display: flex; align-items: center; gap: 8px; }
+  select, input {
+    font: inherit; font-size: 13px; color: var(--text);
+    border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; background: #fff;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 91, 219, .12); }
+
+  .row, .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) 66px;
+    align-items: center; gap: 12px; padding: 0 16px;
+  }
+  .head { height: 34px; font-size: 11.5px; font-weight: 600; color: var(--text-3); background: #fafbfd; border-bottom: 1px solid var(--line); }
+  .row { min-height: 54px; border-bottom: 1px solid var(--line-soft); transition: background .12s; }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: #fafbff; }
+  .r { text-align: right; }
+  .prog { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cat-ic {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  }
+  .prog-text { min-width: 0; }
+  .prog-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prog-memo { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bal { font-weight: 700; }
+  .bal .u { font-size: 12px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
+  .val { font-weight: 700; }
+  .rate { font-size: 11.5px; color: var(--text-3); }
+  .exp { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .exp-date { font-size: 12.5px; color: var(--text-2); }
+  .tag {
+    font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap;
+  }
+  .tag.red { color: var(--red); background: var(--red-bg); border-color: var(--red-bd); }
+  .tag.yellow { color: var(--yellow); background: var(--yellow-bg); border-color: var(--yellow-bd); }
+  .tag.green { color: var(--green); background: var(--green-bg); border-color: var(--green-bd); }
+  .actions { display: flex; justify-content: flex-end; gap: 2px; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent; color: var(--text-3);
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .icon-btn:hover { background: #eef1f6; color: var(--text); }
+  .icon-btn.del:hover { background: var(--red-bg); color: var(--red); }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .empty { padding: 36px 16px; text-align: center; color: var(--text-3); }
+  .empty .btn { margin-top: 10px; }
+
+  .legend-line { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 4px 0; font-size: 12px; color: var(--text-3); }
+  .legend-line .keys { display: flex; gap: 12px; align-items: center; }
+  .legend-line .keys span { display: inline-flex; align-items: center; gap: 5px; }
+  .linkish { border: 0; background: none; color: var(--text-3); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .linkish:hover { color: var(--text-2); }
+
+  /* 모달 */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(18, 24, 38, .38); display: none;
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal { width: 100%; max-width: 480px; background: #fff; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); }
+  .modal-h { padding: 16px 20px 6px; font-size: 16px; font-weight: 800; }
+  .modal form { padding: 6px 20px 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .field input, .field select { width: 100%; padding: 9px 11px; font-size: 14px; }
+  .hint { font-size: 11.5px; color: var(--text-3); }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+  .check input { width: auto; }
+  .preview { background: #f7f8fb; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--text-2); display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .preview b { color: var(--text); }
+  .err { color: var(--red); font-size: 12px; min-height: 16px; margin: -4px 0 8px; }
+  .modal-f { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: #1f2633; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .head { display: none; }
+    .row { grid-template-columns: 1fr auto; grid-auto-rows: auto; padding: 10px 14px; gap: 4px 10px; }
+    .row > .c-bal, .row > .c-val { text-align: left; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">P</div>
+      <div>
+        <h1>포인트·마일리지 관리판</h1>
+        <div class="sub" id="today"></div>
+      </div>
+    </div>
+    <button class="btn primary" id="addBtn" type="button">+ 항목 추가</button>
+  </header>
+
+  <section class="kpis">
+    <div class="card kpi">
+      <div class="kpi-label">총 가치</div>
+      <div class="kpi-value num" id="kTotal">0<small>원</small></div>
+      <div class="kpi-foot" id="kTotalFoot"></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">프로그램 수</div>
+      <div class="kpi-value num" id="kCount">0<small>개</small></div>
+      <div class="kpi-foot" id="kCountFoot"></div>
+    </div>
+    <div class="card kpi" id="kSoonCard">
+      <div class="kpi-label"><span class="dot" style="background:var(--red)"></span>곧 소멸 <span style="font-weight:500;color:var(--text-3)">(90일 내)</span></div>
+      <div class="kpi-value num" id="kSoon">0<small>개</small></div>
+      <div class="kpi-foot" id="kSoonFoot"></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">분류별 가치 비중</div>
+      <div class="mix-bar" id="mixBar"></div>
+      <div class="mix-legend" id="mixLegend"></div>
+    </div>
+  </section>
+
+  <section class="card list-card">
+    <div class="toolbar">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tool-right">
+        <select id="sortSel" aria-label="정렬">
+          <option value="exp">소멸일 빠른 순</option>
+          <option value="value">원화 가치 높은 순</option>
+          <option value="name">이름 순</option>
+        </select>
+      </div>
+    </div>
+    <div class="head">
+      <div>프로그램</div>
+      <div class="r">잔액</div>
+      <div class="r">원화 가치</div>
+      <div class="r">소멸일</div>
+      <div></div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <div class="legend-line">
+    <div class="keys">
+      <span><span class="tag red">임박</span> 30일 이내</span>
+      <span><span class="tag yellow">주의</span> 3달 이내</span>
+      <span><span class="tag green">여유</span> 3달 초과</span>
+    </div>
+    <button class="linkish" id="resetBtn" type="button">예시 데이터로 초기화</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-h" id="modalTitle">항목 추가</div>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="fName">프로그램 이름</label>
+        <input id="fName" maxlength="40" placeholder="예: 대한항공 스카이패스" autocomplete="off">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fCat">분류</label>
+          <select id="fCat"></select>
+        </div>
+        <div class="field">
+          <label for="fUnit">단위</label>
+          <input id="fUnit" maxlength="6" placeholder="마일 / P">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fBal">잔액</label>
+          <input id="fBal" inputmode="numeric" placeholder="0" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fRate">1단위당 가치 (원)</label>
+          <input id="fRate" inputmode="decimal" placeholder="예: 15" autocomplete="off">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fExp">소멸일</label>
+          <input id="fExp" type="date">
+          <label class="check"><input type="checkbox" id="fNoExp"> 소멸 기한 없음</label>
+        </div>
+        <div class="field">
+          <label for="fMemo">메모 <span class="hint">(선택)</span></label>
+          <input id="fMemo" maxlength="40" placeholder="예: 가족합산 가능" autocomplete="off">
+        </div>
+      </div>
+      <div class="preview"><span>예상 원화 가치</span><b class="num" id="fPreview">0원</b></div>
+      <div class="err" id="fErr"></div>
+      <div class="modal-f">
+        <button class="btn danger" type="button" id="fDelete" style="margin-right:auto">삭제</button>
+        <button class="btn" type="button" id="fCancel">취소</button>
+        <button class="btn primary" type="submit" id="fSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'pointboard.v1';
+  var SOON_DAYS = 90;   // 3달 이내 = 노랑
+  var URGENT_DAYS = 30; // 30일 이내 = 빨강
+  var DAY = 86400000;
+
+  var CATS = {
+    air:   { label: '항공',     short: '항공', color: 'var(--c-air)',   bg: '#edf2ff', unit: '마일', rate: 15 },
+    hotel: { label: '호텔',     short: '호텔', color: 'var(--c-hotel)', bg: '#f8f0fc', unit: 'P',   rate: 6 },
+    card:  { label: '카드',     short: '카드', color: 'var(--c-card)',  bg: '#fff4e6', unit: 'P',   rate: 1 },
+    pay:   { label: '간편결제', short: '페이', color: 'var(--c-pay)',   bg: '#e6fcf5', unit: 'P',   rate: 1 }
+  };
+  var CAT_KEYS = ['air', 'hotel', 'card', 'pay'];
+
+  // ---------- 날짜 유틸 ----------
+  function startOfToday() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function toISO(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function parseISO(s) {
+    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addDays(n) { var d = startOfToday(); d.setDate(d.getDate() + n); return toISO(d); }
+  function daysLeft(iso) {
+    var d = parseISO(iso);
+    if (!d) return null;
+    return Math.round((d - startOfToday()) / DAY);
+  }
+  function fmtDate(iso) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // ---------- 숫자 유틸 ----------
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtRate(r) { return (Math.round(r * 100) / 100).toLocaleString('ko-KR'); }
+  function valueOf(it) { return it.balance * it.rate; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- 예시 데이터 (가상 사용자: 김지현, 소멸일은 오늘 기준 상대값) ----------
+  function sampleData() {
+    var rows = [
+      ['대한항공 스카이패스', 'air',   87400, '마일', 15, 412, '가족합산 등록됨'],
+      ['아시아나클럽',        'air',   23150, '마일', 12, 48,  '2016년 적립분 소멸 예정'],
+      ['메리어트 본보이',     'hotel', 62000, 'P',    8,  205, '활동 시 기한 연장'],
+      ['힐튼 아너스',         'hotel', 38500, 'P',    4,  19,  '숙박 1박이면 연장'],
+      ['신한카드 마이신한포인트', 'card', 12840, 'P', 1,  72,  '캐시백 전환 가능'],
+      ['삼성카드 보너스포인트',   'card', 8320,  'P', 1,  298, ''],
+      ['현대카드 M포인트',    'card',  25600, 'P',    1,  540, '자동차 구매 시 활용'],
+      ['네이버페이 포인트',   'pay',   15230, 'P',    1,  1180, '쇼핑 적립분'],
+      ['카카오페이 포인트',   'pay',   4120,  'P',    1,  11,  '이벤트 적립분'],
+      ['토스포인트',          'pay',   2870,  'P',    1,  134, '출금 가능'],
+      ['OK캐쉬백',            'pay',   6540,  'P',    1,  25,  '주유 적립']
+    ];
+    return rows.map(function (r) {
+      return { id: uid(), name: r[0], cat: r[1], balance: r[2], unit: r[3], rate: r[4], expiry: addDays(r[5]), memo: r[6] };
+    });
+  }
+
+  // ---------- 저장 ----------
+  var storageOK = true;
+  function sanitize(arr) {
+    if (!Array.isArray(arr)) return null;
+    return arr.filter(function (x) {
+      return x && typeof x.name === 'string' && CATS[x.cat] && isFinite(x.balance) && isFinite(x.rate);
+    }).map(function (x) {
+      return {
+        id: String(x.id || uid()), name: x.name, cat: x.cat,
+        balance: Number(x.balance), unit: String(x.unit || CATS[x.cat].unit),
+        rate: Number(x.rate), expiry: parseISO(x.expiry) ? x.expiry : '', memo: String(x.memo || '')
+      };
+    });
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw === null) return null;
+      return sanitize(JSON.parse(raw));
+    } catch (e) { storageOK = false; return null; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+    catch (e) {
+      if (storageOK) toast('브라우저 저장소를 쓸 수 없어 새로고침 시 변경 사항이 사라집니다');
+      storageOK = false;
+    }
+  }
+
+  var items = load();
+  if (!items) { items = sampleData(); save(); }
+
+  var state = { filter: 'all', sort: 'exp', editingId: null };
+
+  // ---------- 상태 판정 ----------
+  function expiryInfo(it) {
+    var d = daysLeft(it.expiry);
+    if (d === null) return { level: 'green', text: '기한 없음', days: Infinity };
+    if (d < 0)  return { level: 'red', text: '소멸됨', days: d };
+    if (d === 0) return { level: 'red', text: 'D-Day', days: 0 };
+    if (d <= URGENT_DAYS) return { level: 'red', text: 'D-' + d + ' 임박', days: d };
+    if (d <= SOON_DAYS)   return { level: 'yellow', text: 'D-' + d, days: d };
+    return { level: 'green', text: 'D-' + d, days: d };
+  }
+
+  // ---------- 렌더 ----------
+  var $ = function (id) { return document.getElementById(id); };
+
+  function renderKPIs() {
+    var total = 0, byCat = { air: 0, hotel: 0, card: 0, pay: 0 }, cnt = { air: 0, hotel: 0, card: 0, pay: 0 };
+    var soon = [], urgent = 0, soonValue = 0;
+    items.forEach(function (it) {
+      var v = valueOf(it);
+      total += v; byCat[it.cat] += v; cnt[it.cat]++;
+      var e = expiryInfo(it);
+      if (e.days >= 0 && e.days <= SOON_DAYS) {
+        soon.push({ it: it, e: e });
+        soonValue += v;
+        if (e.days <= URGENT_DAYS) urgent++;
+      }
+    });
+
+    $('kTotal').innerHTML = fmt(total) + '<small>원</small>';
+    var manwon = total / 10000;
+    $('kTotalFoot').innerHTML = items.length ? '약 ' + (manwon >= 100 ? fmt(manwon) : (Math.round(manwon * 10) / 10).toLocaleString('ko-KR')) + '만 원 상당<br>1단위 가치 기준 추정' : '항목을 추가해 보세요';
+
+    $('kCount').innerHTML = items.length + '<small>개</small>';
+    $('kCountFoot').innerHTML = CATS.air.short + ' ' + cnt.air + ' · ' + CATS.hotel.short + ' ' + cnt.hotel + '<br>' + CATS.card.short + ' ' + cnt.card + ' · ' + CATS.pay.short + ' ' + cnt.pay;
+
+    $('kSoon').innerHTML = soon.length + '<small>개</small>';
+    $('kSoonCard').classList.toggle('warn', urgent > 0);
+    if (soon.length) {
+      soon.sort(function (a, b) { return a.e.days - b.e.days; });
+      var first = soon[0];
+      $('kSoonFoot').innerHTML = '30일 내 임박 ' + urgent + '개<br>최단 ' + (first.e.days === 0 ? 'D-Day' : 'D-' + first.e.days) + ' · ' + esc(first.it.name);
+      $('kSoonFoot').title = '90일 내 소멸 예정 가치 ' + fmt(soonValue) + '원';
+    } else {
+      $('kSoonFoot').textContent = '90일 내 소멸 예정 없음';
+      $('kSoonFoot').title = '';
+    }
+
+    var bar = '', leg = '';
+    CAT_KEYS.forEach(function (k) {
+      var pct = total > 0 ? byCat[k] / total * 100 : 0;
+      if (pct > 0) bar += '<span style="width:' + pct.toFixed(2) + '%;background:' + CATS[k].color + '" title="' + CATS[k].label + ' ' + fmt(byCat[k]) + '원"></span>';
+      leg += '<div><span class="dot" style="background:' + CATS[k].color + '"></span>' + CATS[k].label +
+             '<b class="num">' + Math.round(pct) + '%</b></div>';
+    });
+    $('mixBar').innerHTML = bar;
+    $('mixLegend').innerHTML = leg;
+  }
+
+  function renderTabs() {
+    var counts = { all: items.length };
+    CAT_KEYS.forEach(function (k) { counts[k] = 0; });
+    items.forEach(function (it) { counts[it.cat]++; });
+    var tabs = [['all', '전체']].concat(CAT_KEYS.map(function (k) { return [k, CATS[k].label]; }));
+    $('tabs').innerHTML = tabs.map(function (t) {
+      return '<button class="tab' + (state.filter === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (state.filter === t[0]) +
+             '" data-f="' + t[0] + '" type="button">' + t[1] + '<span class="cnt">' + counts[t[0]] + '</span></button>';
+    }).join('');
+  }
+
+  var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var ICON_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+
+  function renderList() {
+    var rows = items.filter(function (it) { return state.filter === 'all' || it.cat === state.filter; });
+    rows.sort(function (a, b) {
+      if (state.sort === 'value') return valueOf(b) - valueOf(a);
+      if (state.sort === 'name') return a.name.localeCompare(b.name, 'ko');
+      var da = expiryInfo(a).days, db = expiryInfo(b).days;
+      if (da === db) return valueOf(b) - valueOf(a);
+      return da - db;
+    });
+
+    if (!rows.length) {
+      $('list').innerHTML = '<div class="empty">' + (items.length ? '이 분류에 등록된 항목이 없습니다.' : '등록된 포인트가 없습니다.') +
+        '<br><button class="btn primary" type="button" data-act="add">+ 항목 추가</button></div>';
+      return;
+    }
+
+    $('list').innerHTML = rows.map(function (it) {
+      var c = CATS[it.cat], e = expiryInfo(it);
+      return '<div class="row" data-id="' + esc(it.id) + '">' +
+        '<div class="prog">' +
+          '<div class="cat-ic" style="background:' + c.bg + ';color:' + c.color + '">' + c.short + '</div>' +
+          '<div class="prog-text"><div class="prog-name" title="' + esc(it.name) + '">' + esc(it.name) + '</div>' +
+          '<div class="prog-memo">' + (it.memo ? esc(it.memo) : c.label) + '</div></div>' +
+        '</div>' +
+        '<div class="r c-bal"><span class="bal num">' + fmt(it.balance) + '</span><span class="bal"><span class="u">' + esc(it.unit) + '</span></span></div>' +
+        '<div class="r c-val"><div class="val num">' + fmt(valueOf(it)) + '원</div><div class="rate num">' + esc(it.unit) + '당 ' + fmtRate(it.rate) + '원</div></div>' +
+        '<div class="exp">' + (it.expiry ? '<span class="exp-date num">' + fmtDate(it.expiry) + '</span>' : '') +
+          '<span class="tag ' + e.level + '">' + e.text + '</span></div>' +
+        '<div class="actions">' +
+          '<button class="icon-btn" type="button" data-act="edit" title="수정" aria-label="' + esc(it.name) + ' 수정">' + ICON_EDIT + '</button>' +
+          '<button class="icon-btn del" type="button" data-act="del" title="삭제" aria-label="' + esc(it.name) + ' 삭제">' + ICON_DEL + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function render() { renderKPIs(); renderTabs(); renderList(); }
+
+  // ---------- 모달 ----------
+  var rateTouched = false, unitTouched = false;
+
+  function parseNum(s) {
+    s = String(s).replace(/[,\s원]/g, '');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+  function updatePreview() {
+    var b = parseNum($('fBal').value), r = parseNum($('fRate').value);
+    $('fPreview').textContent = (isFinite(b) && isFinite(r)) ? fmt(b * r) + '원' : '–';
+  }
+
+  function openModal(id) {
+    var it = id ? items.find(function (x) { return x.id === id; }) : null;
+    state.editingId = it ? it.id : null;
+    $('modalTitle').textContent = it ? '항목 수정' : '항목 추가';
+    $('fDelete').style.display = it ? '' : 'none';
+    var cat = it ? it.cat : (state.filter !== 'all' ? state.filter : 'air');
+    $('fName').value = it ? it.name : '';
+    $('fCat').value = cat;
+    $('fUnit').value = it ? it.unit : CATS[cat].unit;
+    $('fBal').value = it ? fmt(it.balance) : '';
+    $('fRate').value = it ? String(it.rate) : String(CATS[cat].rate);
+    $('fExp').value = it ? it.expiry : addDays(365);
+    $('fNoExp').checked = !!(it && !it.expiry);
+    $('fExp').disabled = $('fNoExp').checked;
+    $('fMemo').value = it ? it.memo : '';
+    $('fErr').textContent = '';
+    rateTouched = !!it; unitTouched = !!it;
+    updatePreview();
+    $('overlay').classList.add('show');
+    $('overlay').setAttribute('aria-hidden', 'false');
+    setTimeout(function () { $('fName').focus(); }, 30);
+  }
+  function closeModal() {
+    $('overlay').classList.remove('show');
+    $('overlay').setAttribute('aria-hidden', 'true');
+    state.editingId = null;
+  }
+
+  function submitForm(ev) {
+    ev.preventDefault();
+    var name = $('fName').value.trim();
+    var cat = $('fCat').value;
+    var unit = $('fUnit').value.trim() || CATS[cat].unit;
+    var bal = parseNum($('fBal').value);
+    var rate = parseNum($('fRate').value);
+    var noExp = $('fNoExp').checked;
+    var exp = noExp ? '' : $('fExp').value;
+    var err = '';
+    if (!name) err = '프로그램 이름을 입력해 주세요.';
+    else if (!isFinite(bal) || bal < 0) err = '잔액은 0 이상의 숫자로 입력해 주세요.';
+    else if (!isFinite(rate) || rate < 0) err = '1단위당 가치는 0 이상의 숫자로 입력해 주세요.';
+    else if (!noExp && !parseISO(exp)) err = '소멸일을 선택하거나 "소멸 기한 없음"을 체크해 주세요.';
+    if (err) { $('fErr').textContent = err; return; }
+
+    var data = { name: name, cat: cat, unit: unit, balance: Math.round(bal), rate: rate, expiry: exp, memo: $('fMemo').value.trim() };
+    if (state.editingId) {
+      var it = items.find(function (x) { return x.id === state.editingId; });
+      if (it) Object.assign(it, data);
+      toast('“' + name + '” 수정됨');
+    } else {
+      data.id = uid();
+      items.push(data);
+      toast('“' + name + '” 추가됨');
+    }
+    save(); closeModal(); render();
+  }
+
+  function removeItem(id) {
+    var it = items.find(function (x) { return x.id === id; });
+    if (!it) return false;
+    if (!confirm('“' + it.name + '” 항목을 삭제할까요?')) return false;
+    items = items.filter(function (x) { return x.id !== id; });
+    save(); render();
+    toast('“' + it.name + '” 삭제됨');
+    return true;
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+
+  // ---------- 이벤트 ----------
+  $('fCat').innerHTML = CAT_KEYS.map(function (k) { return '<option value="' + k + '">' + CATS[k].label + '</option>'; }).join('');
+  var now = new Date();
+  $('today').textContent = '김지현 님 · ' + now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 기준';
+
+  $('addBtn').addEventListener('click', function () { openModal(null); });
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]');
+    if (!b) return;
+    state.filter = b.getAttribute('data-f');
+    renderTabs(); renderList();
+  });
+  $('sortSel').addEventListener('change', function () { state.sort = this.value; renderList(); });
+  $('list').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'add') return openModal(null);
+    var row = btn.closest('.row');
+    if (!row) return;
+    var id = row.getAttribute('data-id');
+    if (act === 'edit') openModal(id);
+    else if (act === 'del') removeItem(id);
+  });
+  $('list').addEventListener('dblclick', function (e) {
+    var row = e.target.closest('.row');
+    if (row && !e.target.closest('[data-act]')) openModal(row.getAttribute('data-id'));
+  });
+
+  $('form').addEventListener('submit', submitForm);
+  $('fCancel').addEventListener('click', closeModal);
+  $('fDelete').addEventListener('click', function () {
+    var id = state.editingId;
+    if (id && removeItem(id)) closeModal();
+  });
+  $('overlay').addEventListener('mousedown', function (e) { if (e.target === this) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('overlay').classList.contains('show')) closeModal();
+  });
+  $('fCat').addEventListener('change', function () {
+    var c = CATS[this.value];
+    if (!rateTouched) $('fRate').value = String(c.rate);
+    if (!unitTouched) $('fUnit').value = c.unit;
+    updatePreview();
+  });
+  $('fRate').addEventListener('input', function () { rateTouched = true; updatePreview(); });
+  $('fUnit').addEventListener('input', function () { unitTouched = true; });
+  $('fBal').addEventListener('input', updatePreview);
+  $('fBal').addEventListener('blur', function () {
+    var n = parseNum(this.value);
+    if (isFinite(n)) this.value = fmt(n);
+  });
+  $('fNoExp').addEventListener('change', function () { $('fExp').disabled = this.checked; });
+
+  $('resetBtn').addEventListener('click', function () {
+    if (!confirm('현재 목록을 지우고 예시 데이터로 되돌릴까요?')) return;
+    items = sampleData(); save();
+    state.filter = 'all'; render();
+    toast('예시 데이터로 초기화했습니다');
+  });
+
+  // 다른 탭에서 수정했을 때 동기화
+  window.addEventListener('storage', function (e) {
+    if (e.key !== STORE_KEY) return;
+    var next = load();
+    if (next) { items = next; render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
