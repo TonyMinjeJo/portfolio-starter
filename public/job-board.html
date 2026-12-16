@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취업 지원 관리판</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --line: #e4e8ef;
+    --text: #1d2330;
+    --muted: #6b7385;
+    --faint: #9aa2b1;
+    --brand: #3d5afe;
+    --brand-soft: #eef1ff;
+    --danger: #e5484d;
+    --danger-soft: #fdecec;
+    --warn: #d97706;
+    --warn-soft: #fff6e6;
+    --ok: #16a34a;
+    --ok-soft: #e9f8ef;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20, 30, 60, .05), 0 2px 8px rgba(20, 30, 60, .04);
+
+    --s-applied: #64748b;
+    --s-doc: #3d5afe;
+    --s-interview: #d97706;
+    --s-offer: #16a34a;
+    --s-reject: #a1a1aa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕",
+                 "Noto Sans KR", "Nanum Gothic", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 20px 16px;
+    height: 100vh;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ---------- 헤더 ---------- */
+  header { display: flex; align-items: center; gap: 12px; }
+  .title h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+  .title p { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+  .spacer { flex: 1; }
+  .search {
+    width: 170px; height: 34px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 9px; background: #fff;
+    outline: none; transition: border-color .15s;
+  }
+  .search:focus { border-color: var(--brand); }
+  .btn {
+    height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--line);
+    background: #fff; cursor: pointer; font-weight: 600; white-space: nowrap;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  .btn:hover { background: #f7f8fb; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.primary:hover { background: #3049e0; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); font-weight: 500; }
+  .btn.ghost:hover { background: #eceff5; }
+  .btn.danger { color: var(--danger); border-color: #f5c7c8; }
+  .btn.danger:hover { background: var(--danger-soft); }
+
+  /* ---------- KPI ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi {
+    background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .kpi .ico {
+    width: 36px; height: 36px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+  }
+  .kpi .ico svg { width: 18px; height: 18px; }
+  .kpi .label { color: var(--muted); font-size: 12px; }
+  .kpi .num { font-size: 22px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; }
+  .kpi .num small { font-size: 12px; font-weight: 500; color: var(--faint); margin-left: 3px; letter-spacing: 0; }
+
+  /* ---------- 이번 주 배너 ---------- */
+  .banner {
+    background: linear-gradient(100deg, #24324f 0%, #34477a 100%);
+    color: #fff; border-radius: var(--radius); padding: 11px 14px;
+    display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+  }
+  .banner .head { flex: none; min-width: 124px; }
+  .banner .head b { display: block; font-size: 14px; }
+  .banner .head b em { font-style: normal; color: #ffd27a; margin-left: 4px; }
+  .banner .head span { font-size: 11.5px; opacity: .75; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; max-height: 70px; overflow-y: auto; padding: 1px 0; }
+  .chip {
+    flex: none; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 9px; padding: 4px 5px 4px 6px; cursor: pointer; text-align: left; color: #fff;
+    display: flex; align-items: center; gap: 6px; transition: background .15s;
+  }
+  .chip:hover { background: rgba(255,255,255,.18); }
+  .chip .d {
+    font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+    background: rgba(255,255,255,.18);
+  }
+  .chip .d.over { background: #ff6b6b; }
+  .chip .d.today { background: #ffb020; color: #2a1d00; }
+  .chip .t { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .chip .done {
+    border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 6px;
+    font-size: 11px; width: 20px; height: 20px; padding: 0; cursor: pointer; line-height: 20px;
+  }
+  .chip .done:hover { background: rgba(255,255,255,.3); }
+  .banner .empty { opacity: .8; font-size: 12.5px; }
+
+  /* ---------- 칸반 ---------- */
+  .board {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+  }
+  .col {
+    background: #eaedf3; border-radius: var(--radius); display: flex; flex-direction: column;
+    min-height: 0; border: 2px solid transparent; transition: border-color .12s, background .12s;
+  }
+  .col.over { border-color: var(--brand); background: var(--brand-soft); }
+  .col-head {
+    display: flex; align-items: center; gap: 7px; padding: 10px 10px 8px;
+    font-weight: 700; font-size: 12.5px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .col-head .cnt {
+    margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted);
+    background: #fff; border-radius: 10px; padding: 1px 8px;
+  }
+  .col-body { flex: 1; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 7px; }
+  .col-add {
+    margin: 0 8px 8px; border: 1px dashed #c9cfdb; background: transparent; border-radius: 9px;
+    padding: 6px; color: var(--muted); cursor: pointer; font-size: 12px;
+  }
+  .col-add:hover { background: #fff; color: var(--brand); border-color: var(--brand); }
+
+  .card {
+    background: var(--card); border-radius: 10px; padding: 9px 10px 9px 12px;
+    box-shadow: var(--shadow); cursor: pointer; position: relative;
+    border: 1px solid transparent; transition: border-color .12s, box-shadow .12s;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px;
+    border-radius: 0 3px 3px 0; background: var(--accent, #ccc);
+  }
+  .card:hover { border-color: #cfd6e4; box-shadow: 0 4px 14px rgba(20,30,60,.08); }
+  .card.dragging { opacity: .45; }
+  .card .co { font-weight: 700; font-size: 13px; line-height: 1.3; }
+  .card .role { color: var(--muted); font-size: 11.5px; margin-top: 1px;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; color: var(--muted); }
+  .card .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .badge {
+    flex: none; margin-left: auto; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 6px;
+    background: #f0f2f6; color: var(--muted);
+  }
+  .badge.over { background: var(--danger-soft); color: var(--danger); }
+  .badge.today { background: var(--warn-soft); color: var(--warn); }
+  .badge.week { background: var(--brand-soft); color: var(--brand); }
+  .col.reject .card { opacity: .72; }
+  .col-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 14px 4px; }
+
+  /* ---------- 모달 ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(18, 24, 40, .38);
+    display: none; align-items: center; justify-content: center; z-index: 10; padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+    box-shadow: 0 20px 60px rgba(10, 20, 50, .25); padding: 20px;
+    max-height: calc(100vh - 40px); overflow-y: auto;
+  }
+  .modal h2 { margin: 0 0 14px; font-size: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .field label .req { color: var(--danger); }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--brand); }
+  .field textarea { resize: vertical; min-height: 58px; }
+  .field .err { color: var(--danger); font-size: 11.5px; display: none; }
+  .field.invalid input { border-color: var(--danger); }
+  .field.invalid .err { display: block; }
+  .modal-foot { display: flex; gap: 8px; margin-top: 16px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px);
+    background: #1d2330; color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 12.5px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { background: none; border: 0; color: #9fb0ff; font-weight: 700; cursor: pointer; padding: 0; }
+
+  @media (max-width: 760px) {
+    .app { height: auto; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .board { grid-template-columns: repeat(5, 200px); overflow-x: auto; min-height: 420px; }
+    .search { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title">
+      <h1>취업 지원 관리판</h1>
+      <p id="subtitle"></p>
+    </div>
+    <div class="spacer"></div>
+    <input id="search" class="search" type="search" placeholder="회사·직무·담당자 검색" aria-label="검색">
+    <button class="btn ghost" id="resetBtn" title="예시 데이터로 되돌리기">예시로 초기화</button>
+    <button class="btn primary" id="addBtn">+ 지원 추가</button>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="banner" aria-label="이번 주 연락할 곳">
+    <div class="head">
+      <b>이번 주 연락할 곳<em id="weekCount"></em></b>
+      <span id="weekRange"></span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="board" id="board"></section>
+</div>
+
+<div class="overlay" id="overlay">
+  <form class="modal" id="form" novalidate>
+    <h2 id="formTitle">지원 추가</h2>
+    <div class="grid2">
+      <div class="field full" id="f-company-wrap">
+        <label for="f-company">회사 이름 <span class="req">*</span></label>
+        <input id="f-company" maxlength="40" autocomplete="off">
+        <span class="err">회사 이름을 입력해 주세요.</span>
+      </div>
+      <div class="field">
+        <label for="f-role">지원 직무</label>
+        <input id="f-role" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-status">상태</label>
+        <select id="f-status"></select>
+      </div>
+      <div class="field">
+        <label for="f-contact">담당자</label>
+        <input id="f-contact" maxlength="30" placeholder="예: 인사팀 박지훈 매니저" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-email">담당자 연락처</label>
+        <input id="f-email" maxlength="60" placeholder="이메일 또는 전화" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-applied">지원일</label>
+        <input id="f-applied" type="date">
+      </div>
+      <div class="field">
+        <label for="f-next">다음 연락할 날</label>
+        <input id="f-next" type="date">
+      </div>
+      <div class="field full">
+        <label for="f-memo">메모</label>
+        <textarea id="f-memo" maxlength="300" placeholder="면접 일정, 준비할 것 등"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn danger" id="delBtn">삭제</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn" id="cancelBtn">취소</button>
+      <button type="submit" class="btn primary">저장</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" type="button">되돌리기</button></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'jobBoard.v1';
+  const STATUSES = [
+    { id: 'applied',   name: '지원함',    color: 'var(--s-applied)' },
+    { id: 'doc',       name: '서류 합격', color: 'var(--s-doc)' },
+    { id: 'interview', name: '면접',      color: 'var(--s-interview)' },
+    { id: 'offer',     name: '최종 합격', color: 'var(--s-offer)' },
+    { id: 'reject',    name: '불합격',    color: 'var(--s-reject)' },
+  ];
+  const ACTIVE = ['applied', 'doc', 'interview'];
+  const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ---------- 날짜 유틸 (모두 로컬 기준 YYYY-MM-DD) ---------- */
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => {
+    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const diffDays = (a, b) => Math.round((a - b) / 86400000);
+  const fmt = d => `${d.getMonth() + 1}/${d.getDate()} (${WEEKDAY[d.getDay()]})`;
+  const weekBounds = () => {           // 월요일 시작 ~ 일요일 끝
+    const t = today();
+    const mon = addDays(t, -((t.getDay() + 6) % 7));
+    return [mon, addDays(mon, 6)];
+  };
+
+  /* ---------- 예시 데이터 (가상의 사용자: 김서연, 기구설계 경력 3년차) ---------- */
+  function sampleData() {
+    const t = today();
+    const d = n => toISO(addDays(t, n));
+    const rows = [
+      ['누리온모빌리티',   '배터리팩 기구설계',     'interview', '인사팀 박지훈 매니저',   'jh.park@nurion-mobility.kr', -24, 1,  '2차 임원면접 예정. 셀투팩 구조 사례 정리해 가기'],
+      ['다솜에너지랩',     'ESS 모듈 설계',         'interview', '채용담당 이수민 프로',   '02-6203-1184',               -20, 0,  '1차 실무면접 결과 회신 받기로 함'],
+      ['라온셀테크',       '셀 케이스 설계',        'doc',       '인재영입팀 정하늘 책임', 'recruit@raoncell.co.kr',     -15, 3,  '인적성 검사 링크 수신 예정'],
+      ['해솔정밀',         '냉각판 설계',           'doc',       '최도윤 대리',            'dy.choi@haesol-p.com',       -12, -1, '과제 전형 제출 후 회신 없음 → 먼저 연락'],
+      ['미리내파워',       '열관리 시스템 설계',    'applied',   '인사팀 한예린 사원',     'hr@mirinae-power.kr',        -6,  4,  '지원 접수 확인 메일 받음'],
+      ['가온오토웍스',     '구조해석·CAE',          'applied',   '-',                      '',                           -4,  9,  '채용 공고 마감 후 발표 2주 소요'],
+      ['청람데이터',       'BMS 하드웨어 설계',     'applied',   '김태오 팀장',            'taeo.kim@chungram.io',       -2,  12, '지인 추천으로 지원'],
+      ['아름드리배터리',   '팩 하우징 개발',        'offer',     '인사팀 오세린 과장',     '031-778-2051',               -38, 2,  '처우 협의 회신 기한 확인. 입사일 1월 둘째 주 희망'],
+      ['윤슬모터스',       '섀시 기구설계',         'reject',    '송민재 매니저',          'mj.song@yunseul-motors.com', -30, '', '2차 면접 불합격. 피드백 요청 메일 보냄'],
+      ['비채시스템즈',     '전장품 브라켓 설계',    'reject',    '-',                      '',                           -27, '', '서류 불합격'],
+      ['새벽별전자',       '기구설계(신입/경력)',   'applied',   '채용팀 임가은 프로',     'recruit@saebyeolstar.kr',    -1,  6,  ''],
+    ];
+    return rows.map(([company, role, status, contact, email, applied, next, memo], i) => ({
+      id: 's' + (i + 1) + '-' + Date.now().toString(36),
+      company, role, status, contact: contact === '-' ? '' : contact, email,
+      applied: d(applied), next: next === '' ? '' : d(next), memo,
+      updated: Date.now() - i * 1000,
+    }));
+  }
+
+  /* ---------- 저장소 ---------- */
+  let items = load();
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(x => x && typeof x.company === 'string');
+      }
+    } catch (e) { /* 손상된 데이터는 무시하고 예시로 대체 */ }
+    const seed = sampleData();
+    persist(seed);
+    return seed;
+  }
+  function persist(list = items) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    catch (e) { showToast('저장에 실패했어요 (브라우저 저장공간 확인)', false); }
+  }
+
+  /* ---------- 렌더 ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let query = '';
+
+  function dueInfo(item) {
+    const n = parse(item.next);
+    if (!n) return null;
+    const dd = diffDays(n, today());
+    const [, sun] = weekBounds();
+    let cls = '', label;
+    if (dd < 0) { cls = 'over'; label = `${-dd}일 지남`; }
+    else if (dd === 0) { cls = 'today'; label = '오늘'; }
+    else { cls = n <= sun ? 'week' : ''; label = `D-${dd}`; }
+    return { date: n, dd, cls, label };
+  }
+
+  function render() {
+    const t = today();
+    $('subtitle').textContent = `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 ${WEEKDAY[t.getDay()]}요일 · 지원 현황을 한눈에`;
+    renderKpis();
+    renderBanner();
+    renderBoard();
+  }
+
+  const ICONS = {
+    total: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    active: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+    interview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    offer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  };
+
+  function renderKpis() {
+    const count = s => items.filter(i => i.status === s).length;
+    const total = items.length;
+    const active = items.filter(i => ACTIVE.includes(i.status)).length;
+    const interview = count('interview');
+    const offer = count('offer');
+    const decided = offer + count('reject');
+    const rows = [
+      { label: '총 지원', num: total, unit: '곳', icon: ICONS.total, fg: '#475569', bg: '#eef1f5' },
+      { label: '진행 중', num: active, unit: '곳', icon: ICONS.active, fg: 'var(--brand)', bg: 'var(--brand-soft)' },
+      { label: '면접', num: interview, unit: '곳', icon: ICONS.interview, fg: 'var(--warn)', bg: 'var(--warn-soft)' },
+      { label: '합격', num: offer, unit: decided ? `/ 결과 ${decided}곳` : '곳', icon: ICONS.offer, fg: 'var(--ok)', bg: 'var(--ok-soft)' },
+    ];
+    $('kpis').innerHTML = rows.map(r => `
+      <div class="kpi">
+        <div class="ico" style="color:${r.fg};background:${r.bg}">${r.icon}</div>
+        <div><div class="label">${r.label}</div><div class="num">${r.num}<small>${r.unit}</small></div></div>
+      </div>`).join('');
+  }
+
+  function renderBanner() {
+    const [mon, sun] = weekBounds();
+    $('weekRange').textContent = `${fmt(mon)} ~ ${fmt(sun)}`;
+    const list = items
+      .filter(i => i.status !== 'reject')
+      .map(i => ({ i, due: dueInfo(i) }))
+      .filter(x => x.due && x.due.date <= sun)          // 지난 일정도 함께 표시 (밀린 연락)
+      .sort((a, b) => a.due.date - b.due.date);
+    $('weekCount').textContent = list.length ? `${list.length}곳` : '';
+    const chips = $('chips');
+    if (!list.length) {
+      chips.innerHTML = '<div class="empty">이번 주에 연락할 곳이 없어요. 여유 있는 한 주예요 🙂</div>';
+      return;
+    }
+    chips.innerHTML = list.map(({ i, due }) => `
+      <div class="chip" data-id="${esc(i.id)}" role="button" tabindex="0" title="${esc([fmt(due.date), i.contact || '담당자 미정', i.email, i.memo].filter(Boolean).join(' · '))}">
+        <span class="d ${due.cls === 'over' ? 'over' : due.cls === 'today' ? 'today' : ''}">${due.dd < 0 ? '밀림' : due.dd === 0 ? '오늘' : fmt(due.date)}</span>
+        <span class="t">${esc(i.company)}</span>
+        <button class="done" type="button" data-done="${esc(i.id)}" title="연락 완료 (다음 연락일 비우기)" aria-label="연락 완료">✓</button>
+      </div>`).join('');
+  }
+
+  function renderBoard() {
+    const q = query.trim().toLowerCase();
+    const visible = q
+      ? items.filter(i => [i.company, i.role, i.contact, i.memo].some(v => (v || '').toLowerCase().includes(q)))
+      : items;
+    $('board').innerHTML = STATUSES.map(s => {
+      const cards = visible
+        .filter(i => i.status === s.id)
+        .sort((a, b) => {
+          const da = parse(a.next), db = parse(b.next);
+          if (da && db) return da - db;
+          if (da) return -1;
+          if (db) return 1;
+          return (b.updated || 0) - (a.updated || 0);
+        });
+      return `
+        <div class="col ${s.id === 'reject' ? 'reject' : ''}" data-status="${s.id}">
+          <div class="col-head"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="cnt">${cards.length}</span></div>
+          <div class="col-body">
+            ${cards.map(c => cardHTML(c, s)).join('') || `<div class="col-empty">${q ? '검색 결과 없음' : '여기로 끌어 놓기'}</div>`}
+          </div>
+          <button class="col-add" type="button" data-add="${s.id}">+ 추가</button>
+        </div>`;
+    }).join('');
+  }
+
+  function cardHTML(c, s) {
+    const due = s.id === 'reject' ? null : dueInfo(c);
+    return `
+      <div class="card" draggable="true" data-id="${esc(c.id)}" style="--accent:${s.color}" tabindex="0">
+        <div class="co">${esc(c.company)}</div>
+        ${c.role ? `<div class="role">${esc(c.role)}</div>` : ''}
+        <div class="meta">
+          <span class="who">${esc(c.contact || '담당자 미정')}</span>
+          ${due ? `<span class="badge ${due.cls}" title="다음 연락: ${fmt(due.date)}">${due.label}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  /* ---------- 모달 / CRUD ---------- */
+  const form = $('form');
+  const overlay = $('overlay');
+  let editingId = null;
+  $('f-status').innerHTML = STATUSES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+  function openForm(id, presetStatus) {
+    editingId = id || null;
+    const it = id ? items.find(x => x.id === id) : null;
+    $('formTitle').textContent = it ? '지원 정보 수정' : '지원 추가';
+    $('delBtn').style.visibility = it ? 'visible' : 'hidden';
+    $('f-company').value = it?.company || '';
+    $('f-role').value = it?.role || '';
+    $('f-status').value = it?.status || presetStatus || 'applied';
+    $('f-contact').value = it?.contact || '';
+    $('f-email').value = it?.email || '';
+    $('f-applied').value = it?.applied || toISO(today());
+    $('f-next').value = it ? (it.next || '') : toISO(addDays(today(), 7));
+    $('f-memo').value = it?.memo || '';
+    $('f-company-wrap').classList.remove('invalid');
+    overlay.classList.add('open');
+    setTimeout(() => $('f-company').focus(), 30);
+  }
+  function closeForm() { overlay.classList.remove('open'); editingId = null; }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const company = $('f-company').value.trim();
+    if (!company) { $('f-company-wrap').classList.add('invalid'); $('f-company').focus(); return; }
+    const data = {
+      company,
+      role: $('f-role').value.trim(),
+      status: $('f-status').value,
+      contact: $('f-contact').value.trim(),
+      email: $('f-email').value.trim(),
+      applied: $('f-applied').value,
+      next: $('f-next').value,
+      memo: $('f-memo').value.trim(),
+      updated: Date.now(),
+    };
+    if (editingId) {
+      items = items.map(x => x.id === editingId ? { ...x, ...data } : x);
+      showToast(`'${company}' 정보를 수정했어요`, false);
+    } else {
+      items.push({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data });
+      showToast(`'${company}'을(를) 추가했어요`, false);
+    }
+    persist(); closeForm(); render();
+  });
+
+  $('delBtn').addEventListener('click', () => {
+    const it = items.find(x => x.id === editingId);
+    if (!it) return;
+    if (!confirm(`'${it.company}' 항목을 삭제할까요?`)) return;
+    const snapshot = items.slice();
+    items = items.filter(x => x.id !== it.id);
+    persist(); closeForm(); render();
+    showToast(`'${it.company}'을(를) 삭제했어요`, true, () => { items = snapshot; persist(); render(); });
+  });
+
+  $('cancelBtn').addEventListener('click', closeForm);
+  overlay.addEventListener('mousedown', e => { if (e.target === overlay) closeForm(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeForm(); });
+  $('f-company').addEventListener('input', () => $('f-company-wrap').classList.remove('invalid'));
+
+  $('addBtn').addEventListener('click', () => openForm());
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('현재 데이터를 지우고 예시 데이터로 되돌릴까요?')) return;
+    const snapshot = items.slice();
+    items = sampleData(); persist(); render();
+    showToast('예시 데이터로 초기화했어요', true, () => { items = snapshot; persist(); render(); });
+  });
+  $('search').addEventListener('input', e => { query = e.target.value; renderBoard(); });
+
+  /* 카드·칩 클릭 (이벤트 위임) */
+  document.addEventListener('click', e => {
+    const done = e.target.closest('[data-done]');
+    if (done) {
+      e.stopPropagation();
+      const it = items.find(x => x.id === done.dataset.done);
+      if (!it) return;
+      const prev = it.next;
+      it.next = ''; it.updated = Date.now();
+      persist(); render();
+      showToast(`'${it.company}' 연락 완료 처리했어요`, true, () => { it.next = prev; persist(); render(); });
+      return;
+    }
+    const add = e.target.closest('[data-add]');
+    if (add) { openForm(null, add.dataset.add); return; }
+    const el = e.target.closest('.card, .chip');
+    if (el && el.dataset.id) openForm(el.dataset.id);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const el = e.target.closest?.('.card, .chip');
+    if (el && el.dataset.id) openForm(el.dataset.id);
+  });
+
+  /* ---------- 드래그 앤 드롭 ---------- */
+  const board = $('board');
+  let dragId = null;
+  board.addEventListener('dragstart', e => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    dragId = card.dataset.id;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragId);
+  });
+  board.addEventListener('dragend', () => {
+    dragId = null;
+    board.querySelectorAll('.dragging, .over').forEach(el => el.classList.remove('dragging', 'over'));
+  });
+  board.addEventListener('dragover', e => {
+    const col = e.target.closest('.col');
+    if (!col || !dragId) return;
+    e.preventDefault();
+    board.querySelectorAll('.col.over').forEach(c => c !== col && c.classList.remove('over'));
+    col.classList.add('over');
+  });
+  board.addEventListener('dragleave', e => {
+    const col = e.target.closest('.col');
+    if (col && !col.contains(e.relatedTarget)) col.classList.remove('over');
+  });
+  board.addEventListener('drop', e => {
+    const col = e.target.closest('.col');
+    if (!col || !dragId) return;
+    e.preventDefault();
+    const it = items.find(x => x.id === dragId);
+    const to = col.dataset.status;
+    if (it && it.status !== to) {
+      const from = it.status;
+      it.status = to; it.updated = Date.now();
+      persist(); render();
+      const name = STATUSES.find(s => s.id === to).name;
+      showToast(`'${it.company}' → ${name}`, true, () => { it.status = from; persist(); render(); });
+    }
+  });
+
+  /* ---------- 토스트 ---------- */
+  let toastTimer = null, undoFn = null;
+  function showToast(msg, undoable, fn) {
+    $('toastMsg').textContent = msg;
+    $('toastUndo').style.display = undoable ? '' : 'none';
+    undoFn = undoable ? fn : null;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 4000);
+  }
+  $('toastUndo').addEventListener('click', () => {
+    if (undoFn) undoFn();
+    undoFn = null;
+    $('toast').classList.remove('show');
+  });
+
+  /* 다른 탭에서 바뀐 내용 반영, 자정이 지나면 D-day 갱신 */
+  window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { items = load(); render(); } });
+  let lastDay = toISO(today());
+  setInterval(() => { const d = toISO(today()); if (d !== lastDay) { lastDay = d; render(); } }, 60000);
+
+  render();
+})();
+</script>
+</body>
+</html>
