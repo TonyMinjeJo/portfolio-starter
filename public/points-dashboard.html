@@ -134,6 +134,14 @@
   .empty { padding: 36px 16px; text-align: center; color: var(--text-3); }
   .empty .btn { margin-top: 10px; }
 
+  .banner {
+    display: none; align-items: center; gap: 12px; margin-bottom: 12px; padding: 10px 14px;
+    background: var(--accent-soft); border: 1px solid #dbe4ff; border-radius: 12px; font-size: 13px; color: #2f44a8;
+  }
+  .banner.show { display: flex; }
+  .banner .msg { flex: 1; min-width: 0; }
+  .banner .btn { padding: 6px 11px; font-size: 12.5px; }
+  .foot-actions { display: flex; gap: 12px; align-items: center; }
   .legend-line { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 10px 4px 0; font-size: 12px; color: var(--text-3); }
   .legend-line .keys { display: flex; gap: 12px; align-items: center; }
   .legend-line .keys span { display: inline-flex; align-items: center; gap: 5px; }
@@ -190,6 +198,12 @@
     <button class="btn primary" id="addBtn" type="button">+ 항목 추가</button>
   </header>
 
+  <div class="banner" id="sampleBanner" role="status">
+    <div class="msg"><b>지금 보이는 항목은 예시 데이터예요.</b> 예시 항목만 한 번에 지우고 내 포인트로 시작할 수 있어요. (예시 항목을 수정하면 내 항목으로 바뀌어 남습니다)</div>
+    <button class="btn primary" id="clearSampleBtn" type="button">예시 지우고 시작하기</button>
+    <button class="btn" id="keepSampleBtn" type="button">닫기</button>
+  </div>
+
   <section class="kpis">
     <div class="card kpi">
       <div class="kpi-label">총 가치</div>
@@ -240,7 +254,13 @@
       <span><span class="tag yellow">주의</span> 3달 이내</span>
       <span><span class="tag green">여유</span> 3달 초과</span>
     </div>
-    <button class="linkish" id="resetBtn" type="button">예시 데이터로 초기화</button>
+    <div class="foot-actions">
+      <button class="linkish" id="exportBtn" type="button">백업 내보내기</button>
+      <button class="linkish" id="importBtn" type="button">백업 가져오기</button>
+      <button class="linkish" id="clearAllBtn" type="button">전체 삭제</button>
+      <button class="linkish" id="resetBtn" type="button">예시 데이터 불러오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
   </div>
 </div>
 
@@ -364,7 +384,7 @@
       ['OK캐쉬백',            'pay',   6540,  'P',    1,  25,  '주유 적립']
     ];
     return rows.map(function (r) {
-      return { id: uid(), name: r[0], cat: r[1], balance: r[2], unit: r[3], rate: r[4], expiry: addDays(r[5]), memo: r[6] };
+      return { id: uid(), name: r[0], cat: r[1], balance: r[2], unit: r[3], rate: r[4], expiry: addDays(r[5]), memo: r[6], sample: true };
     });
   }
 
@@ -378,7 +398,7 @@
       return {
         id: String(x.id || uid()), name: x.name, cat: x.cat,
         balance: Number(x.balance), unit: String(x.unit || CATS[x.cat].unit),
-        rate: Number(x.rate), expiry: parseISO(x.expiry) ? x.expiry : '', memo: String(x.memo || '')
+        rate: Number(x.rate), expiry: parseISO(x.expiry) ? x.expiry : '', memo: String(x.memo || ''), sample: x.sample === true
       };
     });
   }
@@ -396,6 +416,10 @@
       storageOK = false;
     }
   }
+
+  var BANNER_KEY = 'pointboard.bannerClosed';
+  var bannerClosed = false;
+  try { bannerClosed = localStorage.getItem(BANNER_KEY) === '1'; } catch (e) {}
 
   var items = load();
   if (!items) { items = sampleData(); save(); }
@@ -486,7 +510,8 @@
 
     if (!rows.length) {
       $('list').innerHTML = '<div class="empty">' + (items.length ? '이 분류에 등록된 항목이 없습니다.' : '등록된 포인트가 없습니다.') +
-        '<br><button class="btn primary" type="button" data-act="add">+ 항목 추가</button></div>';
+        '<br><button class="btn primary" type="button" data-act="add">+ 항목 추가</button>' +
+        (items.length ? '' : ' <button class="btn" type="button" data-act="sample">예시 데이터 보기</button>') + '</div>';
       return;
     }
 
@@ -510,7 +535,11 @@
     }).join('');
   }
 
-  function render() { renderKPIs(); renderTabs(); renderList(); }
+  function renderBanner() {
+    var hasSample = items.some(function (x) { return x.sample; });
+    $('sampleBanner').classList.toggle('show', hasSample && !bannerClosed);
+  }
+  function render() { renderBanner(); renderKPIs(); renderTabs(); renderList(); }
 
   // ---------- 모달 ----------
   var rateTouched = false, unitTouched = false;
@@ -572,7 +601,7 @@
     var data = { name: name, cat: cat, unit: unit, balance: Math.round(bal), rate: rate, expiry: exp, memo: $('fMemo').value.trim() };
     if (state.editingId) {
       var it = items.find(function (x) { return x.id === state.editingId; });
-      if (it) Object.assign(it, data);
+      if (it) { Object.assign(it, data); it.sample = false; }
       toast('“' + name + '” 수정됨');
     } else {
       data.id = uid();
@@ -604,7 +633,7 @@
   // ---------- 이벤트 ----------
   $('fCat').innerHTML = CAT_KEYS.map(function (k) { return '<option value="' + k + '">' + CATS[k].label + '</option>'; }).join('');
   var now = new Date();
-  $('today').textContent = '김지현 님 · ' + now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 기준';
+  $('today').textContent = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 기준';
 
   $('addBtn').addEventListener('click', function () { openModal(null); });
   $('tabs').addEventListener('click', function (e) {
@@ -619,6 +648,7 @@
     if (!btn) return;
     var act = btn.getAttribute('data-act');
     if (act === 'add') return openModal(null);
+    if (act === 'sample') return loadSample(false);
     var row = btn.closest('.row');
     if (!row) return;
     var id = row.getAttribute('data-id');
@@ -655,11 +685,58 @@
   });
   $('fNoExp').addEventListener('change', function () { $('fExp').disabled = this.checked; });
 
-  $('resetBtn').addEventListener('click', function () {
-    if (!confirm('현재 목록을 지우고 예시 데이터로 되돌릴까요?')) return;
-    items = sampleData(); save();
+  function setBannerClosed(v) {
+    bannerClosed = v;
+    try { localStorage.setItem(BANNER_KEY, v ? '1' : '0'); } catch (e) {}
+  }
+  function loadSample(ask) {
+    if (ask && items.length && !confirm('현재 목록을 지우고 예시 데이터로 바꿀까요?\n(필요하면 먼저 "백업 내보내기"를 하세요)')) return;
+    items = sampleData(); save(); setBannerClosed(false);
     state.filter = 'all'; render();
-    toast('예시 데이터로 초기화했습니다');
+    toast('예시 데이터를 불러왔습니다');
+  }
+  $('resetBtn').addEventListener('click', function () { loadSample(true); });
+
+  $('clearSampleBtn').addEventListener('click', function () {
+    var n = items.filter(function (x) { return x.sample; }).length;
+    items = items.filter(function (x) { return !x.sample; });
+    save(); state.filter = 'all'; render();
+    toast('예시 항목 ' + n + '개를 지웠습니다. "+ 항목 추가"로 내 포인트를 등록하세요');
+  });
+  $('keepSampleBtn').addEventListener('click', function () { setBannerClosed(true); renderBanner(); });
+
+  $('clearAllBtn').addEventListener('click', function () {
+    if (!items.length) return toast('지울 항목이 없습니다');
+    if (!confirm('항목 ' + items.length + '개를 모두 삭제할까요? 되돌릴 수 없습니다.')) return;
+    items = []; save(); state.filter = 'all'; render();
+    toast('모든 항목을 삭제했습니다');
+  });
+
+  $('exportBtn').addEventListener('click', function () {
+    var payload = { app: 'pointboard', version: 1, exportedAt: new Date().toISOString(), items: items };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '포인트백업_' + toISO(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('백업 파일을 저장했습니다 (' + items.length + '개)');
+  });
+  $('importBtn').addEventListener('click', function () { $('importFile').value = ''; $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(reader.result); } catch (e) { return toast('JSON 파일을 읽을 수 없습니다'); }
+      var list = sanitize(Array.isArray(data) ? data : data && data.items);
+      if (!list || !list.length) return toast('가져올 항목이 없는 파일입니다');
+      if (items.length && !confirm('현재 목록 ' + items.length + '개를 백업 파일의 ' + list.length + '개로 바꿀까요?')) return;
+      items = list; save(); state.filter = 'all'; render();
+      toast('백업에서 ' + list.length + '개 항목을 가져왔습니다');
+    };
+    reader.readAsText(f);
   });
 
   // 다른 탭에서 수정했을 때 동기화
