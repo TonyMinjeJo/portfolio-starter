@@ -175,6 +175,7 @@
     <h1>순자산 계산기</h1>
     <div class="meta">
       <span id="today"></span>
+      <button class="link-btn" id="clearBtn" title="예시 항목과 지난 기록을 모두 지우고 빈 상태로 시작" style="color:var(--asset);font-weight:700">모두 비우고 내 자산 입력</button>
       <button class="link-btn" id="resetBtn" title="예시 데이터로 되돌리기">예시로 초기화</button>
     </div>
   </header>
@@ -388,7 +389,7 @@
     const list = $(kind + 'List');
     const items = state.items.filter(i => i.kind === kind).sort((x, y) => y.amount - x.amount);
     if (!items.length) {
-      list.innerHTML = `<li class="empty" style="display:block;cursor:default">${kind === 'asset' ? '자산' : '부채'}이 없어요. 오른쪽 위 버튼으로 추가하세요.</li>`;
+      list.innerHTML = `<li class="empty" style="display:block;cursor:default">${kind === 'asset' ? '자산이' : '부채가'} 없어요. 오른쪽 위 버튼으로 추가하세요.</li>`;
     } else {
       list.innerHTML = items.map(it => {
         const c = catOf(kind, it.cat);
@@ -560,6 +561,12 @@
       const li = e.target.closest('li[data-id]');
       if (li && e.target === li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDialog(kind, li.dataset.id); }
     });
+  });
+
+  $('clearBtn').addEventListener('click', () => {
+    if (!confirm('예시 항목과 지난 달 기록을 모두 지우고 빈 상태로 시작할까요?\n(이 작업은 되돌릴 수 없어요)')) return;
+    state = { items: [], history: {} };
+    render();
   });
 
   $('resetBtn').addEventListener('click', () => {
