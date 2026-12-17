@@ -162,6 +162,28 @@
   .btn.ghost { background: #eef0f4; color: var(--text); }
   .btn.danger { background: none; color: var(--debt); padding-left: 4px; padding-right: 4px; }
   .btn:hover { filter: brightness(.95); }
+  /* 자산 구성 (파일 불러오기 데이터) */
+  .mix { padding: 16px 18px 14px; margin-top: 14px; }
+  .mix .col-head small { color: var(--faint); font-size: 12px; font-weight: 500; }
+  .mix-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 10px; padding: 5px 0; }
+  .mix-nm { min-width: 0; }
+  .mix-nm b { display: block; font-size: 13.5px; font-weight: 600; }
+  .mix-nm span { display: block; font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mix-track { display: flex; align-items: center; gap: 8px; border-left: 1px solid #d9dde5; min-width: 0; }
+  .mix-bar { height: 14px; background: var(--asset); border-radius: 0 4px 4px 0; flex: none; width: max(calc(var(--w) * 0.62%), 2px); }
+  .mix-val { font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mix-val b { font-weight: 700; }
+  .mix-note { font-size: 12px; color: var(--faint); margin-top: 6px; }
+  .mix-tabs { display: flex; gap: 4px; }
+  .mix-tabs button { border: 0; background: #eef0f4; color: var(--sub); font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .mix-tabs button[aria-pressed="true"] { background: var(--text); color: #fff; }
+  @media (max-width: 760px) {
+    .mix-row { grid-template-columns: 112px 1fr; }
+    .mix-bar { width: max(calc(var(--w) * 0.4%), 2px); }
+    .mix-val { font-size: 12px; }
+    .mix .col-head { flex-wrap: wrap; gap: 6px; }
+  }
+
   .foot { color: var(--faint); font-size: 12px; margin-top: 14px; text-align: center; }
 
   @media (max-width: 760px) {
@@ -223,6 +245,18 @@
       <div class="bar" id="debtBar"></div>
       <ul class="items" id="debtList"></ul>
     </div>
+  </section>
+
+  <section class="card mix" id="mixCard" hidden>
+    <div class="col-head">
+      <h2>자산 구성 <small id="mixDate"></small></h2>
+      <div class="mix-tabs" role="group" aria-label="보기 기준">
+        <button type="button" data-mix="cls" aria-pressed="true">자산군</button>
+        <button type="button" data-mix="top" aria-pressed="false">상위 종목</button>
+      </div>
+    </div>
+    <div id="mixRows"></div>
+    <div class="mix-note" id="mixNote"></div>
   </section>
 
   <p class="foot">항목을 누르면 수정할 수 있어요. 모든 데이터는 이 브라우저(localStorage)에만 저장됩니다. 다른 기기로 옮길 땐 '파일로 저장' 후 '파일 불러오기'를 쓰세요. 이번 달 순자산은 항목을 바꿀 때마다 자동으로 기록돼요.</p>
@@ -388,7 +422,49 @@
     renderList('asset', a);
     renderList('debt', d);
     renderChart();
+    renderMix(a);
   }
+
+  // ---------- 자산 구성 (파일의 holdings 기준) ----------
+  let mixMode = 'cls';
+  function renderMix(assetTotal) {
+    const hs = Array.isArray(state.holdings) ? state.holdings : [];
+    $('mixCard').hidden = !hs.length;
+    if (!hs.length) return;
+    const hTotal = hs.reduce((s, h) => s + h.amount, 0);
+    let rows;
+    if (mixMode === 'cls') {
+      const g = new Map();
+      for (const h of hs) {
+        const r = g.get(h.cls) || { name: h.cls, amount: 0, parts: [] };
+        r.amount += h.amount; r.parts.push(h.name); g.set(h.cls, r);
+      }
+      rows = [...g.values()].map(r => {
+        const names = [...new Set(r.parts)];
+        return { ...r, sub: names.length > 3 ? `${names.slice(0, 3).join('·')} 외 ${names.length - 3}개` : names.join('·') };
+      });
+    } else {
+      rows = hs.map(h => ({ name: h.name, amount: h.amount, sub: [h.account, h.cls].filter(Boolean).join(' · ') }));
+    }
+    rows.sort((x, y) => y.amount - x.amount);
+    if (mixMode === 'top') rows = rows.slice(0, 10);
+    const max = Math.max(...rows.map(r => r.amount), 1);
+    $('mixRows').innerHTML = rows.map(r => {
+      const pct = r.amount / hTotal * 100;
+      return `<div class="mix-row"><div class="mix-nm"><b>${esc(r.name)}</b>${r.sub ? `<span>${esc(r.sub)}</span>` : ''}</div>
+        <div class="mix-track"><div class="mix-bar" style="--w:${(r.amount / max * 100).toFixed(2)}"></div>
+        <span class="mix-val"><b>${pct < 0.1 ? '&lt;0.1' : pct.toFixed(1)}%</b> ${korean(r.amount)}</span></div></div>`;
+    }).join('');
+    $('mixDate').textContent = state.holdingsDate ? `${state.holdingsDate} 파일 기준` : '파일 기준';
+    const off = assetTotal ? Math.abs(hTotal - assetTotal) / assetTotal : 0;
+    $('mixNote').textContent = (mixMode === 'top' ? '상위 10개. ' : '') + `비중은 파일 속 보유 내역 합계(${korean(hTotal)}) 대비예요.` +
+      (off > 0.005 ? ' 위 자산 항목을 고친 뒤라 숫자가 다를 수 있어요. 새 파일을 불러오면 맞춰집니다.' : '');
+  }
+  document.querySelectorAll('[data-mix]').forEach(b => b.addEventListener('click', () => {
+    mixMode = b.dataset.mix;
+    document.querySelectorAll('[data-mix]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderMix(totals().a);
+  }));
 
   function renderList(kind, total) {
     const list = $(kind + 'List');
@@ -599,7 +675,14 @@
         if (/^\d{4}-\d{2}$/.test(k) && Number.isFinite(Number(v))) history[k] = Math.round(Number(v));
       }
     }
-    return { items, history };
+    const holdings = Array.isArray(data.holdings) ? data.holdings.map(h => ({
+      account: String(h.account || '').slice(0, 30),
+      name: String(h.name || '').slice(0, 40),
+      cls: String(h.cls || '기타').slice(0, 20),
+      amount: Math.round(Number(h.amount)),
+    })).filter(h => h.name && Number.isFinite(h.amount) && h.amount > 0) : [];
+    const holdingsDate = /^\d{4}-\d{2}-\d{2}$/.test(data.holdingsDate || data.date || '') ? (data.holdingsDate || data.date) : '';
+    return { items, history, holdings, holdingsDate };
   }
 
   $('importBtn').addEventListener('click', () => $('importFile').click());
@@ -613,7 +696,7 @@
     const total = next.items.reduce((a, it) => a + (it.kind === 'asset' ? it.amount : -it.amount), 0);
     if (!confirm(`${file.name}\n항목 ${next.items.length}개, 순자산 ${korean(total)}\n\n지금 항목을 이 파일 내용으로 바꿀까요?\n(지난 달 기록은 유지되고, 파일에 있는 기록이 더해져요)`)) return;
     const keep = isSample(state) ? {} : state.history;
-    state = { items: next.items, history: { ...keep, ...next.history } };
+    state = { items: next.items, history: { ...keep, ...next.history }, holdings: next.holdings, holdingsDate: next.holdingsDate };
     render();
   });
 
@@ -621,6 +704,7 @@
     const d = new Date();
     const ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const out = { version: 1, date: ymd, items: state.items.map(({ kind, cat, name, amount }) => ({ kind, cat, name, amount })), history: state.history };
+    if (state.holdings && state.holdings.length) { out.holdings = state.holdings; out.holdingsDate = state.holdingsDate; }
     const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url; a.download = `net-worth-${ymd}.json`;
