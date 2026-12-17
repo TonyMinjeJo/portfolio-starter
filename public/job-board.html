@@ -128,7 +128,7 @@
   /* ---------- 칸반 ---------- */
   .board {
     flex: 1; min-height: 0;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px;
   }
   .col {
     background: #eaedf3; border-radius: var(--radius); display: flex; flex-direction: column;
@@ -136,13 +136,14 @@
   }
   .col.over { border-color: var(--brand); background: var(--brand-soft); }
   .col-head {
-    display: flex; align-items: center; gap: 7px; padding: 10px 10px 8px;
-    font-weight: 700; font-size: 12.5px;
+    display: flex; align-items: center; gap: 4px; padding: 10px 7px 8px;
+    font-weight: 700; font-size: 12px;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .col-head .ch-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; letter-spacing: -.4px; }
   .col-head .cnt {
     margin-left: auto; font-size: 11px; font-weight: 600; color: var(--muted);
-    background: #fff; border-radius: 10px; padding: 1px 8px;
+    background: #fff; border-radius: 10px; padding: 1px 5px; flex: none;
   }
   .col-body { flex: 1; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 7px; }
   .col-add {
@@ -162,7 +163,7 @@
   }
   .card:hover { border-color: #cfd6e4; box-shadow: 0 4px 14px rgba(20,30,60,.08); }
   .card.dragging { opacity: .45; }
-  .card .co { font-weight: 700; font-size: 13px; line-height: 1.3; }
+  .card .co { font-weight: 700; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .role { color: var(--muted); font-size: 11.5px; margin-top: 1px;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .meta { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; color: var(--muted); }
@@ -280,7 +281,7 @@
                    border-radius: 8px; padding: 5px 10px; cursor: pointer; user-select: none; }
   .joined-toggle input { display: none; }
   .joined-toggle.on { background: #fff7e0; border-color: #f5d27a; color: #a86500; }
-  .d-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; margin-top: 10px; }
+  .d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 10px; }
   .d-grid .field { min-width: 0; }
   .d-grid .field input, .d-grid .field select { padding: 6px 9px; width: 100%; min-width: 0; }
   .sec { margin-top: 20px; }
@@ -320,7 +321,7 @@
     .ystats { display: none; }
     .app { height: auto; }
     .kpis { grid-template-columns: repeat(2, 1fr); }
-    .board { grid-template-columns: repeat(5, 200px); overflow-x: auto; min-height: 420px; }
+    .board { grid-template-columns: repeat(7, 170px); overflow-x: auto; min-height: 420px; }
     .search { display: none; }
   }
 </style>
@@ -439,24 +440,26 @@
   const VIEW_KEY = 'jobBoard.view';
   const YEAR_KEY = 'jobBoard.year';
   const BACKUP_KEY = 'jobBoard.lastBackup';
+  // 상태 = 어디까지 통과했는지 (마지막으로 합격한 단계)
   const STATUSES = [
-    { id: 'applied',   name: '지원함',    color: '#64748b', soft: '#eef1f5' },
-    { id: 'doc',       name: '서류 합격', color: '#3d5afe', soft: '#eef1ff' },
-    { id: 'interview', name: '면접',      color: '#d97706', soft: '#fff6e6' },
-    { id: 'offer',     name: '최종 합격', color: '#16a34a', soft: '#e9f8ef' },
-    { id: 'reject',    name: '불합격',    color: '#8b8b95', soft: '#f1f1f3' },
+    { id: 'applied', name: '지원함',       color: '#64748b', soft: '#eef1f5', hint: '결과 대기' },
+    { id: 'docfail', name: '서류 불합격', short: '서류 탈락',  color: '#8b8b95', soft: '#f1f1f3', hint: '서류에서 탈락' },
+    { id: 'doc',     name: '서류 합격',    color: '#3d5afe', soft: '#eef1ff', hint: '서류 통과 후 인적성·필기 탈락 또는 불참' },
+    { id: 'test',    name: '인적성 합격',  color: '#7c3aed', soft: '#f3edff', hint: '인적성(없으면 서류) 통과 후 1차 면접 탈락 또는 불참' },
+    { id: 'int1',    name: '1차 면접 합격', short: '1차 합격', color: '#d97706', soft: '#fff6e6', hint: '1차 면접 통과 후 2차(최종) 면접 탈락' },
+    { id: 'int2',    name: '2차 면접 합격', short: '2차 합격', color: '#0891b2', soft: '#e6f7fb', hint: '2차 면접 통과 후 그다음 전형 탈락' },
+    { id: 'offer',   name: '최종 합격',    color: '#16a34a', soft: '#e9f8ef', hint: '최종 합격' },
   ];
   const ST = Object.fromEntries(STATUSES.map(s => [s.id, s]));
-  // 도달 단계: 불합격으로 끝났어도 어디까지 갔는지 남겨 통계에 반영
-  const REACH = [
-    { id: '',      name: '상태 기준' },
-    { id: 'doc',   name: '서류 통과' },
-    { id: 'test',  name: '필기·인적성' },
-    { id: 'int1',  name: '1차 면접' },
-    { id: 'final', name: '최종 면접' },
-  ];
-  const RCH = Object.fromEntries(REACH.map(r => [r.id, r]));
-  const ACTIVE = ['applied', 'doc', 'interview'];
+  const LADDER = ['docfail', 'doc', 'test', 'int1', 'int2', 'offer'];
+  const rank = i => LADDER.indexOf(i.status);   // 지원함은 -1
+  // 예전 버전(지원함/서류 합격/면접/최종 합격/불합격 + 도달 단계) 데이터 변환
+  function migrateStatus(x) {
+    if (ST[x.status]) return x.status;
+    if (x.status === 'interview') return 'test';
+    if (x.status === 'reject') return ({ doc: 'doc', test: 'doc', int1: 'test', final: 'int1' })[x.reached] || 'docfail';
+    return 'applied';
+  }
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
   /* ---------- 날짜 유틸 (모두 로컬 기준 YYYY-MM-DD) ---------- */
@@ -486,14 +489,13 @@
       id: str(x.id) || newId(),
       company: str(x.company),
       role: str(x.role),
-      status: ST[x.status] ? x.status : 'applied',
+      status: migrateStatus(x),
       contact: str(x.contact),
       email: str(x.email),
       applied: parse(x.applied) ? x.applied : '',
       next: parse(x.next) ? x.next : '',
       memo: str(x.memo),
       joined: !!x.joined,
-      reached: RCH[x.reached] ? x.reached : '',
       coverLetters: (Array.isArray(x.coverLetters) ? x.coverLetters : [])
         .map(c => ({ q: str(c && c.q), a: str(c && c.a), limit: parseInt(c && c.limit, 10) || '' })),
       interviews: (Array.isArray(x.interviews) ? x.interviews : [])
@@ -507,21 +509,21 @@
     const t = today();
     const d = n => toISO(addDays(t, n));
     const rows = [
-      ['누리온모빌리티',   '배터리팩 기구설계',     'interview', '인사팀 박지훈 매니저',   'jh.park@nurion-mobility.kr', d(-24), d(1),  '2차 임원면접 예정. 셀투팩 구조 사례 정리해 가기'],
-      ['다솜에너지랩',     'ESS 모듈 설계',         'interview', '채용담당 이수민 프로',   '02-6203-1184',               d(-20), d(0),  '1차 실무면접 결과 회신 받기로 함'],
+      ['누리온모빌리티',   '배터리팩 기구설계',     'int1',      '인사팀 박지훈 매니저',   'jh.park@nurion-mobility.kr', d(-24), d(1),  '2차 임원면접 예정. 셀투팩 구조 사례 정리해 가기'],
+      ['다솜에너지랩',     'ESS 모듈 설계',         'test',      '채용담당 이수민 프로',   '02-6203-1184',               d(-20), d(0),  '1차 실무면접 결과 회신 받기로 함'],
       ['라온셀테크',       '셀 케이스 설계',        'doc',       '인재영입팀 정하늘 책임', 'recruit@raoncell.co.kr',     d(-15), d(3),  '인적성 검사 링크 수신 예정'],
       ['해솔정밀',         '냉각판 설계',           'doc',       '최도윤 대리',            'dy.choi@haesol-p.com',       d(-12), d(-1), '과제 전형 제출 후 회신 없음 → 먼저 연락'],
       ['미리내파워',       '열관리 시스템 설계',    'applied',   '인사팀 한예린 사원',     'hr@mirinae-power.kr',        d(-6),  d(4),  '지원 접수 확인 메일 받음'],
       ['가온오토웍스',     '구조해석·CAE',          'applied',   '',                       '',                           d(-4),  d(9),  '채용 공고 마감 후 발표 2주 소요'],
       ['청람데이터',       'BMS 하드웨어 설계',     'applied',   '김태오 팀장',            'taeo.kim@chungram.io',       d(-2),  d(12), '지인 추천으로 지원'],
       ['아름드리배터리',   '팩 하우징 개발',        'offer',     '인사팀 오세린 과장',     '031-778-2051',               d(-38), d(2),  '처우 협의 완료. 1월 둘째 주 입사'],
-      ['윤슬모터스',       '섀시 기구설계',         'reject',    '송민재 매니저',          'mj.song@yunseul-motors.com', d(-30), '',    '2차 면접 불합격. 피드백 요청 메일 보냄'],
-      ['비채시스템즈',     '전장품 브라켓 설계',    'reject',    '',                       '',                           d(-27), '',    '서류 불합격'],
+      ['윤슬모터스',       '섀시 기구설계',         'int1',      '송민재 매니저',          'mj.song@yunseul-motors.com', d(-30), '',    '2차 면접 불합격. 피드백 요청 메일 보냄'],
+      ['비채시스템즈',     '전장품 브라켓 설계',    'docfail',   '',                       '',                           d(-27), '',    '서류 불합격'],
       ['새벽별전자',       '기구설계(신입/경력)',   'applied',   '채용팀 임가은 프로',     'recruit@saebyeolstar.kr',    d(-1),  d(6),  ''],
-      ['한결에코모빌리티', '배터리 케이스 설계',    'reject',    '인사팀 서지안 대리',     'hr@hangyeol-eco.kr',         '2025-09-08', '', '1차 면접 불합격. 해석 역량 보완하기로 함'],
-      ['푸른솔에너지',     'ESS 랙 구조 설계',      'reject',    '',                       '',                           '2025-10-02', '', '서류 불합격'],
-      ['도담정공',         '프레스 부품 설계',      'reject',    '강유나 과장',            '051-930-4417',               '2025-06-20', '', '최종(임원) 면접 불합격'],
-      ['은가비테크',       '기구설계 경력',         'reject',    '',                       '',                           '2024-11-04', '', '서류 불합격. 경력기술서를 프로젝트 중심으로 고치는 계기'],
+      ['한결에코모빌리티', '배터리 케이스 설계',    'test',      '인사팀 서지안 대리',     'hr@hangyeol-eco.kr',         '2025-09-08', '', '1차 면접 불합격. 해석 역량 보완하기로 함'],
+      ['푸른솔에너지',     'ESS 랙 구조 설계',      'docfail',   '',                       '',                           '2025-10-02', '', '서류 불합격'],
+      ['도담정공',         '프레스 부품 설계',      'int1',      '강유나 과장',            '051-930-4417',               '2025-06-20', '', '최종(임원) 면접 불합격'],
+      ['은가비테크',       '기구설계 경력',         'docfail',   '',                       '',                           '2024-11-04', '', '서류 불합격. 경력기술서를 프로젝트 중심으로 고치는 계기'],
     ];
     const list = rows.map(([company, role, status, contact, email, applied, next, memo], i) => normalize({
       id: 's' + (i + 1) + '-' + Date.now().toString(36),
@@ -611,8 +613,8 @@
     ...i.interviews.flatMap(v => [v.round, v.questions, v.review]),
   ].some(v => (v || '').toLowerCase().includes(q));
   // 서류 통과·면접 여부: 현재 상태 + 도달 단계 + 면접 기록 유무로 판단 (불합격 건도 면접까지 갔으면 집계)
-  const passedDoc = i => ['doc', 'interview', 'offer'].includes(i.status) || !!i.reached || i.interviews.length > 0;
-  const hadInterview = i => ['interview', 'offer'].includes(i.status) || ['int1', 'final'].includes(i.reached) || i.interviews.length > 0;
+  const passedDoc = i => rank(i) >= 1;      // 서류 합격 이상
+  const hadInterview = i => rank(i) >= 2;   // 인적성 합격 이상 = 면접 단계 진출
 
   function dueInfo(item) {
     const n = parse(item.next);
@@ -648,7 +650,7 @@
     $('ystats').innerHTML = view === 'board' ? '' : `
       <span>지원<b>${list.length}</b></span>
       <span>서류 통과<b>${list.filter(passedDoc).length}</b></span>
-      <span>면접<b>${list.filter(hadInterview).length}</b></span>
+      <span>면접 진출<b>${list.filter(hadInterview).length}</b></span>
       <span>합격<b>${list.filter(i => i.status === 'offer').length}</b></span>
       ${joined.length ? `<span class="joined-tag">★ 입사 ${esc(joined.map(i => i.company).join(', '))}</span>` : ''}`;
   }
@@ -664,11 +666,11 @@
     const list = items.filter(inYear);
     const count = s => list.filter(i => i.status === s).length;
     const offer = count('offer');
-    const decided = offer + count('reject');
+    const decided = list.filter(i => i.status !== 'applied').length;
     const rows = [
-      { label: '총 지원', num: list.length, unit: '곳', icon: ICONS.total, fg: '#475569', bg: '#eef1f5' },
-      { label: '진행 중', num: list.filter(i => ACTIVE.includes(i.status)).length, unit: '곳', icon: ICONS.active, fg: 'var(--brand)', bg: 'var(--brand-soft)' },
-      { label: '면접', num: count('interview'), unit: '곳', icon: ICONS.interview, fg: 'var(--warn)', bg: 'var(--warn-soft)' },
+      { label: '총 지원', num: list.length, unit: count('applied') ? `곳 · 대기 ${count('applied')}` : '곳', icon: ICONS.total, fg: '#475569', bg: '#eef1f5' },
+      { label: '서류 통과', num: list.filter(passedDoc).length, unit: '곳', icon: ICONS.active, fg: 'var(--brand)', bg: 'var(--brand-soft)' },
+      { label: '면접 진출', num: list.filter(hadInterview).length, unit: '곳', icon: ICONS.interview, fg: 'var(--warn)', bg: 'var(--warn-soft)' },
       { label: '합격', num: offer, unit: decided ? `/ 결과 ${decided}곳` : '곳', icon: ICONS.offer, fg: 'var(--ok)', bg: 'var(--ok-soft)' },
     ];
     $('kpis').innerHTML = rows.map(r => `
@@ -682,7 +684,7 @@
     const [mon, sun] = weekBounds();
     $('weekRange').textContent = `${fmt(mon)} ~ ${fmt(sun)}`;
     const list = items
-      .filter(i => i.status !== 'reject')
+      .filter(i => i.status !== 'docfail')
       .map(i => ({ i, due: dueInfo(i) }))
       .filter(x => x.due && x.due.date <= sun)          // 지난 일정도 함께 표시 (밀린 연락)
       .sort((a, b) => a.due.date - b.due.date);
@@ -714,8 +716,8 @@
           return (b.updated || 0) - (a.updated || 0);
         });
       return `
-        <div class="col ${s.id === 'reject' ? 'reject' : ''}" data-status="${s.id}">
-          <div class="col-head"><span class="dot" style="background:${s.color}"></span>${s.name}<span class="cnt">${cards.length}</span></div>
+        <div class="col ${s.id === 'docfail' ? 'reject' : ''}" data-status="${s.id}">
+          <div class="col-head" title="${s.name} — ${s.hint}"><span class="dot" style="background:${s.color}"></span><span class="ch-name">${s.short || s.name}</span><span class="cnt">${cards.length}</span></div>
           <div class="col-body">
             ${cards.map(c => cardHTML(c, s)).join('') || `<div class="col-empty">${q ? '검색 결과 없음' : '여기로 끌어 놓기'}</div>`}
           </div>
@@ -725,10 +727,10 @@
   }
 
   function cardHTML(c, s) {
-    const due = s.id === 'reject' ? null : dueInfo(c);
+    const due = s.id === 'docfail' ? null : dueInfo(c);
     return `
       <div class="card" draggable="true" data-id="${esc(c.id)}" style="--accent:${s.color}" tabindex="0">
-        <div class="co">${c.joined ? '<span class="star">★</span> ' : ''}${esc(c.company)}</div>
+        <div class="co" title="${esc(c.company)}">${c.joined ? '<span class="star">★</span> ' : ''}${esc(c.company)}</div>
         ${c.role ? `<div class="role">${esc(c.role)}</div>` : ''}
         <div class="meta">
           <span class="who">${esc(c.contact || '담당자 미정')}</span>
@@ -770,7 +772,7 @@
       html += `
         <button type="button" class="aitem ${i.id === selId ? 'on' : ''}" data-sel="${esc(i.id)}">
           <div class="r1"><span class="co">${i.joined ? '<span class="star">★</span> ' : ''}${esc(i.company || '(회사 이름 없음)')}</span>
-            <span class="spill" style="color:${s.color};background:${s.soft}">${s.name}${i.reached && i.status === 'reject' ? ' · ' + RCH[i.reached].name : ''}</span></div>
+            <span class="spill" style="color:${s.color};background:${s.soft}">${s.name}</span></div>
           <div class="r2"><span class="rl">${esc(i.role || '직무 미입력')}${i.applied ? ' · ' + fmtFull(i.applied).slice(5) : ''}</span><span class="cnts">${cnt}</span></div>
         </button>`;
     }
@@ -792,7 +794,7 @@
       el.innerHTML = '<div class="empty-detail"><div><b>선택된 기록이 없어요</b><br>왼쪽 목록에서 회사를 고르거나 새로 추가하세요.</div></div>';
       return;
     }
-    const opt = STATUSES.map(s => `<option value="${s.id}" ${s.id === it.status ? 'selected' : ''}>${s.name}</option>`).join('');
+    const opt = STATUSES.map(s => `<option value="${s.id}" ${s.id === it.status ? 'selected' : ''} title="${s.hint}">${s.name}</option>`).join('');
     el.innerHTML = `
       <div class="d-head">
         <input class="d-company" data-f="company" value="${esc(it.company)}" placeholder="회사 이름" maxlength="40" aria-label="회사 이름">
@@ -800,7 +802,6 @@
       </div>
       <div class="d-grid">
         <div class="field"><label>상태</label><select data-f="status">${opt}</select></div>
-        <div class="field"><label title="불합격이어도 어디까지 갔는지 기록하면 서류 통과·면접 통계에 반영돼요">도달 단계</label><select data-f="reached">${REACH.map(r => `<option value="${r.id}" ${r.id === it.reached ? 'selected' : ''}>${r.name}</option>`).join('')}</select></div>
         <div class="field"><label>지원 직무</label><input data-f="role" value="${esc(it.role)}" maxlength="40"></div>
         <div class="field"><label title="이 날짜의 연도로 분류돼요">지원일 · 연도 기준</label><input type="date" data-f="applied" value="${esc(it.applied)}"></div>
         <div class="field"><label>담당자</label><input data-f="contact" value="${esc(it.contact)}" maxlength="30"></div>
@@ -1131,7 +1132,7 @@
       const list = items.filter(i => yearOf(i) === y).sort((a, b) => (a.applied || '').localeCompare(b.applied || ''));
       out.push(`■ ${y === '미정' ? '날짜 미정' : y + '년'} — ${list.length}곳`, '');
       for (const i of list) {
-        out.push(line, `${i.joined ? '★ ' : ''}${i.company}${i.role ? ' / ' + i.role : ''}  [${ST[i.status].name}${i.reached ? ' · 도달: ' + RCH[i.reached].name : ''}]`);
+        out.push(line, `${i.joined ? '★ ' : ''}${i.company}${i.role ? ' / ' + i.role : ''}  [${ST[i.status].name}]`);
         if (i.applied) out.push(`지원일: ${fmtFull(i.applied)}`);
         if (i.contact || i.email) out.push(`담당자: ${[i.contact, i.email].filter(Boolean).join(', ')}`);
         i.coverLetters.forEach((c, k) => {
