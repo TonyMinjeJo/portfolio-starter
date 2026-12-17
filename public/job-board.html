@@ -213,7 +213,111 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   .toast button { background: none; border: 0; color: #9fb0ff; font-weight: 700; cursor: pointer; padding: 0; }
 
+
+  /* ---------- 화면 전환 · 데이터 메뉴 ---------- */
+  .seg { display: inline-flex; background: #e6e9f0; border-radius: 9px; padding: 3px; gap: 2px; margin-left: 6px; }
+  .seg button { border: 0; background: transparent; height: 28px; padding: 0 12px; border-radius: 7px;
+                cursor: pointer; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .seg button.on { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+  .view { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 12px; }
+  .view.on { display: flex; }
+  .menu { position: relative; }
+  .menu-pop {
+    position: absolute; right: 0; top: 40px; width: 250px; z-index: 6; display: none;
+    background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 6px;
+    box-shadow: 0 12px 32px rgba(10, 20, 50, .16);
+  }
+  .menu.open .menu-pop { display: block; }
+  .menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none;
+                     padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+  .menu-pop button:hover { background: #f3f5f9; }
+  .menu-pop button small { display: block; color: var(--faint); font-size: 11px; }
+  .menu-pop hr { border: 0; border-top: 1px solid var(--line); margin: 5px 4px; }
+  .menu-pop .danger { color: var(--danger); }
+  .menu-pop .info { font-size: 11.5px; color: var(--muted); padding: 6px 10px 4px; line-height: 1.6; }
+  .menu-pop .info .warn { color: var(--danger); }
+  .star { color: #f5a524; }
+
+  /* ---------- 연도 탭 ---------- */
+  .yearbar { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: var(--radius);
+             box-shadow: var(--shadow); padding: 6px 8px; min-height: 44px; }
+  .ytabs { display: flex; gap: 3px; flex-wrap: wrap; }
+  .ytab { border: 0; background: transparent; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+          font-weight: 600; color: var(--muted); }
+  .ytab:hover { background: #f3f5f9; }
+  .ytab .n { font-size: 11px; margin-left: 4px; color: var(--faint); font-weight: 500; }
+  .ytab.on { background: var(--brand-soft); color: var(--brand); }
+  .ytab.on .n { color: var(--brand); }
+  .ystats { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted);
+            white-space: nowrap; padding-right: 6px; }
+  .ystats b { color: var(--text); font-size: 15px; margin-left: 4px; }
+  .joined-tag { background: #fff7e0; color: #a86500; font-weight: 700; border-radius: 7px; padding: 3px 8px;
+                max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- 연도별 기록 ---------- */
+  .arch { flex: 1; min-height: 0; display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 12px; }
+  .alist { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow-y: auto; padding: 0 6px 6px; }
+  .agroup { font-size: 11.5px; font-weight: 700; color: var(--faint); padding: 10px 8px 5px;
+            position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .aitem { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 9px;
+           padding: 8px 10px; cursor: pointer; margin-bottom: 1px; }
+  .aitem:hover { background: #f5f7fb; }
+  .aitem.on { background: var(--brand-soft); }
+  .aitem .r1 { display: flex; align-items: center; gap: 6px; }
+  .aitem .co { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spill { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; flex: none; }
+  .aitem .r2 { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; }
+  .aitem .rl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aitem .cnts { margin-left: auto; color: var(--faint); white-space: nowrap; flex: none; }
+
+  .detail { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow-y: auto; padding: 16px 20px; }
+  .d-head { display: flex; gap: 10px; align-items: center; }
+  .d-company { font-size: 20px; font-weight: 700; border: 0; border-bottom: 2px solid transparent; padding: 2px 0;
+               flex: 1; min-width: 0; outline: none; background: transparent; letter-spacing: -.3px; }
+  .d-company:hover { border-bottom-color: var(--line); }
+  .d-company:focus { border-bottom-color: var(--brand); }
+  .joined-toggle { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line);
+                   border-radius: 8px; padding: 5px 10px; cursor: pointer; user-select: none; }
+  .joined-toggle input { display: none; }
+  .joined-toggle.on { background: #fff7e0; border-color: #f5d27a; color: #a86500; }
+  .d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 10px; }
+  .d-grid .field { min-width: 0; }
+  .d-grid .field input, .d-grid .field select { padding: 6px 9px; width: 100%; min-width: 0; }
+  .sec { margin-top: 20px; }
+  .sec-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .sec-h h3 { margin: 0; font-size: 14px; }
+  .sec-h .sub { color: var(--faint); font-size: 12px; }
+  .qa { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin-bottom: 8px; }
+  .qa:focus-within { border-color: #c5cdf9; }
+  .qa-top { display: flex; gap: 8px; align-items: center; }
+  .qa-top .num { font-weight: 700; color: var(--brand); font-size: 12px; flex: none; min-width: 18px; }
+  .qa input.q { flex: 1; border: 0; font-weight: 600; outline: none; padding: 5px 0; min-width: 0; background: transparent; }
+  .qa .lim { flex: none; font-size: 11.5px; color: var(--faint); display: flex; align-items: center; gap: 4px; }
+  .qa .lim input { width: 62px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-size: 12px; outline: none; }
+  .mini { border: 1px solid var(--line); border-radius: 7px; padding: 3px 7px; font-size: 12px; outline: none; }
+  .qa textarea, .detail textarea.memo {
+    display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: none;
+    overflow: hidden; min-height: 76px; outline: none; line-height: 1.65; margin-top: 6px; background: #fcfcfd;
+  }
+  .qa textarea.short { min-height: 48px; }
+  .qa textarea:focus, .detail textarea.memo:focus { border-color: var(--brand); background: #fff; }
+  .sublabel { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+  .qa-foot { text-align: right; font-size: 11px; color: var(--faint); margin-top: 4px; }
+  .qa-foot b { color: var(--muted); }
+  .qa-foot b.over { color: var(--danger); }
+  .x { border: 0; background: none; color: var(--faint); cursor: pointer; font-size: 11.5px; padding: 3px 6px; border-radius: 6px; flex: none; }
+  .x:hover { color: var(--danger); background: var(--danger-soft); }
+  .addrow { border: 1px dashed #c9cfdb; background: none; border-radius: 9px; width: 100%; padding: 8px;
+            color: var(--muted); cursor: pointer; }
+  .addrow:hover { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
+  .d-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .saved { font-size: 12px; color: var(--faint); }
+  .empty-detail { display: grid; place-items: center; height: 100%; color: var(--muted); text-align: center; line-height: 1.8; }
+
   @media (max-width: 760px) {
+    .arch { grid-template-columns: 1fr; }
+    .alist { max-height: 260px; }
+    .ystats { display: none; }
     .app { height: auto; }
     .kpis { grid-template-columns: repeat(2, 1fr); }
     .board { grid-template-columns: repeat(5, 200px); overflow-x: auto; min-height: 420px; }
@@ -228,23 +332,52 @@
       <h1>취업 지원 관리판</h1>
       <p id="subtitle"></p>
     </div>
+    <div class="seg" role="tablist" aria-label="화면 전환">
+      <button type="button" data-view="board">현재 보드</button>
+      <button type="button" data-view="archive">연도별 기록</button>
+    </div>
     <div class="spacer"></div>
-    <input id="search" class="search" type="search" placeholder="회사·직무·담당자 검색" aria-label="검색">
-    <button class="btn ghost" id="resetBtn" title="예시 데이터로 되돌리기">예시로 초기화</button>
+    <input id="search" class="search" type="search" placeholder="회사·자소서·면접 검색" aria-label="검색">
+    <div class="menu" id="dataMenu">
+      <button class="btn" id="dataBtn" type="button">데이터 ▾</button>
+      <div class="menu-pop">
+        <button type="button" id="exportJson">백업 파일 내보내기 (.json)<small>다시 가져올 수 있는 전체 백업</small></button>
+        <button type="button" id="importBtn">백업 파일 가져오기<small>같은 항목은 파일 내용으로 바뀜</small></button>
+        <button type="button" id="exportTxt">읽기용 텍스트 내보내기 (.txt)<small>연도별 자소서·면접 모음</small></button>
+        <hr>
+        <button type="button" id="resetBtn">예시 데이터로 초기화</button>
+        <button type="button" id="clearBtn" class="danger">모두 비우고 새로 시작</button>
+        <div class="info" id="dataInfo"></div>
+      </div>
+    </div>
     <button class="btn primary" id="addBtn">+ 지원 추가</button>
   </header>
 
-  <section class="kpis" id="kpis"></section>
-
-  <section class="banner" aria-label="이번 주 연락할 곳">
-    <div class="head">
-      <b>이번 주 연락할 곳<em id="weekCount"></em></b>
-      <span id="weekRange"></span>
-    </div>
-    <div class="chips" id="chips"></div>
+  <section class="yearbar">
+    <div class="ytabs" id="ytabs"></div>
+    <div class="ystats" id="ystats"></div>
   </section>
 
-  <section class="board" id="board"></section>
+  <div class="view" id="boardView">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="banner" aria-label="이번 주 연락할 곳">
+      <div class="head">
+        <b>이번 주 연락할 곳<em id="weekCount"></em></b>
+        <span id="weekRange"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="board" id="board"></section>
+  </div>
+
+  <div class="view" id="archiveView">
+    <div class="arch">
+      <aside class="alist" id="alist" aria-label="지원 기록 목록"></aside>
+      <article class="detail" id="detail"></article>
+    </div>
+  </div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -287,6 +420,7 @@
     </div>
     <div class="modal-foot">
       <button type="button" class="btn danger" id="delBtn">삭제</button>
+      <button type="button" class="btn ghost" id="openDetailBtn">자소서·면접 기록 →</button>
       <div class="spacer"></div>
       <button type="button" class="btn" id="cancelBtn">취소</button>
       <button type="submit" class="btn primary">저장</button>
@@ -294,6 +428,7 @@
   </form>
 </div>
 
+<input type="file" id="importFile" accept=".json,application/json" hidden>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" type="button">되돌리기</button></div>
 
 <script>
@@ -301,13 +436,17 @@
   'use strict';
 
   const STORAGE_KEY = 'jobBoard.v1';
+  const VIEW_KEY = 'jobBoard.view';
+  const YEAR_KEY = 'jobBoard.year';
+  const BACKUP_KEY = 'jobBoard.lastBackup';
   const STATUSES = [
-    { id: 'applied',   name: '지원함',    color: 'var(--s-applied)' },
-    { id: 'doc',       name: '서류 합격', color: 'var(--s-doc)' },
-    { id: 'interview', name: '면접',      color: 'var(--s-interview)' },
-    { id: 'offer',     name: '최종 합격', color: 'var(--s-offer)' },
-    { id: 'reject',    name: '불합격',    color: 'var(--s-reject)' },
+    { id: 'applied',   name: '지원함',    color: '#64748b', soft: '#eef1f5' },
+    { id: 'doc',       name: '서류 합격', color: '#3d5afe', soft: '#eef1ff' },
+    { id: 'interview', name: '면접',      color: '#d97706', soft: '#fff6e6' },
+    { id: 'offer',     name: '최종 합격', color: '#16a34a', soft: '#e9f8ef' },
+    { id: 'reject',    name: '불합격',    color: '#8b8b95', soft: '#f1f1f3' },
   ];
+  const ST = Object.fromEntries(STATUSES.map(s => [s.id, s]));
   const ACTIVE = ['applied', 'doc', 'interview'];
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -323,35 +462,101 @@
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const diffDays = (a, b) => Math.round((a - b) / 86400000);
   const fmt = d => `${d.getMonth() + 1}/${d.getDate()} (${WEEKDAY[d.getDay()]})`;
+  const fmtFull = s => { const d = parse(s); return d ? `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}` : ''; };
   const weekBounds = () => {           // 월요일 시작 ~ 일요일 끝
     const t = today();
     const mon = addDays(t, -((t.getDay() + 6) % 7));
     return [mon, addDays(mon, 6)];
   };
+  const newId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-  /* ---------- 예시 데이터 (가상의 사용자: 김서연, 기구설계 경력 3년차) ---------- */
+  /* ---------- 데이터 정규화 (옛 버전 데이터도 그대로 읽힘) ---------- */
+  const str = v => (v == null ? '' : String(v));
+  function normalize(x) {
+    return {
+      id: str(x.id) || newId(),
+      company: str(x.company),
+      role: str(x.role),
+      status: ST[x.status] ? x.status : 'applied',
+      contact: str(x.contact),
+      email: str(x.email),
+      applied: parse(x.applied) ? x.applied : '',
+      next: parse(x.next) ? x.next : '',
+      memo: str(x.memo),
+      joined: !!x.joined,
+      coverLetters: (Array.isArray(x.coverLetters) ? x.coverLetters : [])
+        .map(c => ({ q: str(c && c.q), a: str(c && c.a), limit: parseInt(c && c.limit, 10) || '' })),
+      interviews: (Array.isArray(x.interviews) ? x.interviews : [])
+        .map(v => ({ round: str(v && v.round), date: parse(v && v.date) ? v.date : '', questions: str(v && v.questions), review: str(v && v.review) })),
+      updated: Number(x.updated) || Date.now(),
+    };
+  }
+
+  /* ---------- 예시 데이터 (가상의 사용자: 김서연, 기구설계 경력직) ---------- */
   function sampleData() {
     const t = today();
     const d = n => toISO(addDays(t, n));
     const rows = [
-      ['누리온모빌리티',   '배터리팩 기구설계',     'interview', '인사팀 박지훈 매니저',   'jh.park@nurion-mobility.kr', -24, 1,  '2차 임원면접 예정. 셀투팩 구조 사례 정리해 가기'],
-      ['다솜에너지랩',     'ESS 모듈 설계',         'interview', '채용담당 이수민 프로',   '02-6203-1184',               -20, 0,  '1차 실무면접 결과 회신 받기로 함'],
-      ['라온셀테크',       '셀 케이스 설계',        'doc',       '인재영입팀 정하늘 책임', 'recruit@raoncell.co.kr',     -15, 3,  '인적성 검사 링크 수신 예정'],
-      ['해솔정밀',         '냉각판 설계',           'doc',       '최도윤 대리',            'dy.choi@haesol-p.com',       -12, -1, '과제 전형 제출 후 회신 없음 → 먼저 연락'],
-      ['미리내파워',       '열관리 시스템 설계',    'applied',   '인사팀 한예린 사원',     'hr@mirinae-power.kr',        -6,  4,  '지원 접수 확인 메일 받음'],
-      ['가온오토웍스',     '구조해석·CAE',          'applied',   '-',                      '',                           -4,  9,  '채용 공고 마감 후 발표 2주 소요'],
-      ['청람데이터',       'BMS 하드웨어 설계',     'applied',   '김태오 팀장',            'taeo.kim@chungram.io',       -2,  12, '지인 추천으로 지원'],
-      ['아름드리배터리',   '팩 하우징 개발',        'offer',     '인사팀 오세린 과장',     '031-778-2051',               -38, 2,  '처우 협의 회신 기한 확인. 입사일 1월 둘째 주 희망'],
-      ['윤슬모터스',       '섀시 기구설계',         'reject',    '송민재 매니저',          'mj.song@yunseul-motors.com', -30, '', '2차 면접 불합격. 피드백 요청 메일 보냄'],
-      ['비채시스템즈',     '전장품 브라켓 설계',    'reject',    '-',                      '',                           -27, '', '서류 불합격'],
-      ['새벽별전자',       '기구설계(신입/경력)',   'applied',   '채용팀 임가은 프로',     'recruit@saebyeolstar.kr',    -1,  6,  ''],
+      ['누리온모빌리티',   '배터리팩 기구설계',     'interview', '인사팀 박지훈 매니저',   'jh.park@nurion-mobility.kr', d(-24), d(1),  '2차 임원면접 예정. 셀투팩 구조 사례 정리해 가기'],
+      ['다솜에너지랩',     'ESS 모듈 설계',         'interview', '채용담당 이수민 프로',   '02-6203-1184',               d(-20), d(0),  '1차 실무면접 결과 회신 받기로 함'],
+      ['라온셀테크',       '셀 케이스 설계',        'doc',       '인재영입팀 정하늘 책임', 'recruit@raoncell.co.kr',     d(-15), d(3),  '인적성 검사 링크 수신 예정'],
+      ['해솔정밀',         '냉각판 설계',           'doc',       '최도윤 대리',            'dy.choi@haesol-p.com',       d(-12), d(-1), '과제 전형 제출 후 회신 없음 → 먼저 연락'],
+      ['미리내파워',       '열관리 시스템 설계',    'applied',   '인사팀 한예린 사원',     'hr@mirinae-power.kr',        d(-6),  d(4),  '지원 접수 확인 메일 받음'],
+      ['가온오토웍스',     '구조해석·CAE',          'applied',   '',                       '',                           d(-4),  d(9),  '채용 공고 마감 후 발표 2주 소요'],
+      ['청람데이터',       'BMS 하드웨어 설계',     'applied',   '김태오 팀장',            'taeo.kim@chungram.io',       d(-2),  d(12), '지인 추천으로 지원'],
+      ['아름드리배터리',   '팩 하우징 개발',        'offer',     '인사팀 오세린 과장',     '031-778-2051',               d(-38), d(2),  '처우 협의 완료. 1월 둘째 주 입사'],
+      ['윤슬모터스',       '섀시 기구설계',         'reject',    '송민재 매니저',          'mj.song@yunseul-motors.com', d(-30), '',    '2차 면접 불합격. 피드백 요청 메일 보냄'],
+      ['비채시스템즈',     '전장품 브라켓 설계',    'reject',    '',                       '',                           d(-27), '',    '서류 불합격'],
+      ['새벽별전자',       '기구설계(신입/경력)',   'applied',   '채용팀 임가은 프로',     'recruit@saebyeolstar.kr',    d(-1),  d(6),  ''],
+      ['한결에코모빌리티', '배터리 케이스 설계',    'reject',    '인사팀 서지안 대리',     'hr@hangyeol-eco.kr',         '2025-09-08', '', '1차 면접 불합격. 해석 역량 보완하기로 함'],
+      ['푸른솔에너지',     'ESS 랙 구조 설계',      'reject',    '',                       '',                           '2025-10-02', '', '서류 불합격'],
+      ['도담정공',         '프레스 부품 설계',      'reject',    '강유나 과장',            '051-930-4417',               '2025-06-20', '', '최종(임원) 면접 불합격'],
+      ['은가비테크',       '기구설계 경력',         'reject',    '',                       '',                           '2024-11-04', '', '서류 불합격. 경력기술서를 프로젝트 중심으로 고치는 계기'],
     ];
-    return rows.map(([company, role, status, contact, email, applied, next, memo], i) => ({
+    const list = rows.map(([company, role, status, contact, email, applied, next, memo], i) => normalize({
       id: 's' + (i + 1) + '-' + Date.now().toString(36),
-      company, role, status, contact: contact === '-' ? '' : contact, email,
-      applied: d(applied), next: next === '' ? '' : d(next), memo,
-      updated: Date.now() - i * 1000,
+      company, role, status, contact, email, applied, next, memo, updated: Date.now() - i * 1000,
     }));
+    const by = name => list.find(x => x.company === name);
+
+    Object.assign(by('아름드리배터리'), {
+      joined: true,
+      coverLetters: [
+        { q: '지원 동기 및 입사 후 포부', limit: 700,
+          a: '배터리팩 하우징은 충돌 안전성, 경량화, 열관리가 한 부품에 동시에 걸려 있는 설계 대상입니다. 전 직장에서 알루미늄 압출 하우징의 리브 배치를 바꿔 중량을 8% 줄이면서도 측면 충돌 해석 기준을 만족시킨 경험이 있습니다.\n\n아름드리배터리가 개발 중인 셀투팩 플랫폼에서 이 경험을 구조 최적화와 조립성 개선으로 이어가고, 3년 안에 하우징 설계 표준을 정리하는 역할을 맡고 싶습니다.' },
+        { q: '가장 어려웠던 기술적 문제와 해결 과정', limit: 1000,
+          a: '양산 직전 냉각판 실링부에서 누설 불량이 반복되었습니다. 처음에는 가스켓 재질 문제로 보고 재질 변경을 검토했지만, 불량품을 전수 측정해 보니 플랜지 평면도와 체결 순서에 따라 가스켓 압축률 편차가 크게 났습니다.\n\n공차 누적 분석으로 최악 조건의 압축률을 계산하고, 체결 토크 순서를 대각선 방식으로 바꾸고 가스켓 단면을 변경했습니다. 그 결과 누설 불량률을 0.8%에서 0.05%로 낮췄습니다.' },
+      ],
+      interviews: [
+        { round: '1차 실무면접', date: d(-25),
+          questions: '- 하우징 재질 선정 기준은?\n  → 강성·중량·원가·부식 4가지로 비교, 압출 알루미늄을 고른 이유 설명\n- 공차 누적 분석은 어떻게 하나?\n  → 워스트케이스와 RSS 차이, 실제 적용 사례\n- 도면 한 장 보고 개선점 찾기 (리브 두께, 드래프트 각)',
+          review: '실무진 3명, 50분. 분위기 편안했음. 도면 개선 질문에서 조립 순서까지 언급한 게 반응이 좋았음.' },
+        { round: '2차 임원면접', date: d(-12),
+          questions: '- 이직 사유\n- 5년 뒤 어떤 엔지니어가 되고 싶은지\n- 희망 연봉',
+          review: '20분 내외로 짧았음. 회사 사업 방향(셀투팩)을 미리 공부해 간 게 도움이 됨.' },
+      ],
+    });
+    Object.assign(by('누리온모빌리티'), {
+      coverLetters: [{ q: '본인의 직무 역량을 보여주는 경험', limit: 800, a: '팩 하우징 설계 과정에서 CAE 담당자와 주 1회 리뷰를 운영해 설계 변경 횟수를 절반으로 줄였습니다.' }],
+      interviews: [{ round: '1차 실무면접', date: d(-8), questions: '- 셀투팩 구조의 장단점\n- 열폭주 전파 방지 설계 경험', review: '기술 질문 위주. 열폭주 관련 답변 보완 필요.' }],
+    });
+    Object.assign(by('한결에코모빌리티'), {
+      coverLetters: [
+        { q: '지원 동기', limit: 500, a: '친환경 모빌리티용 배터리 케이스를 설계하며 경량 소재 적용 경험을 넓히고 싶어 지원했습니다.' },
+        { q: '협업 경험', limit: 700, a: '금형 업체와의 초기 협의로 양산성 문제를 설계 단계에서 줄였던 경험을 적었습니다.' },
+      ],
+      interviews: [{ round: '1차 실무면접', date: '2025-10-01', questions: '- 사용해 본 해석 툴과 해석 조건 설정\n- 낙하 시험 대응 경험', review: '해석 툴 질문에 답변이 약했음. 실무 해석 경험을 따로 정리해 둘 것.' }],
+    });
+    Object.assign(by('도담정공'), {
+      interviews: [
+        { round: '1차 면접', date: '2025-07-03', questions: '- 프레스 부품 설계 시 주의점\n- 판재 두께 선정 근거', review: '무난했음.' },
+        { round: '최종 면접', date: '2025-07-17', questions: '- 지방 근무 가능 여부\n- 장기 근속 의향', review: '근무지 질문에서 망설인 게 영향이 있었던 듯.' },
+      ],
+    });
+    Object.assign(by('푸른솔에너지'), {
+      coverLetters: [{ q: '직무 관련 경험', limit: 600, a: 'ESS 랙의 내진 기준을 맞추기 위해 브라켓 구조를 바꿨던 경험을 중심으로 작성했습니다.' }],
+    });
+    return list;
   }
 
   /* ---------- 저장소 ---------- */
@@ -361,7 +566,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.filter(x => x && typeof x.company === 'string');
+        if (Array.isArray(parsed)) return parsed.filter(x => x && typeof x.company === 'string').map(normalize);
       }
     } catch (e) { /* 손상된 데이터는 무시하고 예시로 대체 */ }
     const seed = sampleData();
@@ -369,14 +574,35 @@
     return seed;
   }
   function persist(list = items) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
-    catch (e) { showToast('저장에 실패했어요 (브라우저 저장공간 확인)', false); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); return true; }
+    catch (e) { setTimeout(() => showToast('저장에 실패했어요! 데이터 메뉴의 "백업 파일 내보내기"로 지금 백업해 두세요', false), 0); return false; }
   }
+  const getPref = (k, def) => { try { return localStorage.getItem(k) || def; } catch (e) { return def; } };
+  const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 무시 */ } };
 
-  /* ---------- 렌더 ---------- */
+  /* ---------- 상태 ---------- */
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let view = getPref(VIEW_KEY, 'archive') === 'board' ? 'board' : 'archive';
+  let yearSel = getPref(YEAR_KEY, 'all');
   let query = '';
+  let selId = null;        // 연도별 기록에서 선택된 항목
+  let detailFor = null;    // 상세 편집 화면이 현재 그리고 있는 항목
+
+  const yearOf = i => (i.applied ? i.applied.slice(0, 4) : '미정');
+  const yearList = () => {
+    const ys = [...new Set(items.map(yearOf))];
+    return ys.sort((a, b) => (a === '미정') - (b === '미정') || b.localeCompare(a));
+  };
+  const inYear = i => yearSel === 'all' || yearOf(i) === yearSel;
+  const matches = (i, q) => !q || [
+    i.company, i.role, i.contact, i.memo,
+    ...i.coverLetters.flatMap(c => [c.q, c.a]),
+    ...i.interviews.flatMap(v => [v.round, v.questions, v.review]),
+  ].some(v => (v || '').toLowerCase().includes(q));
+  // 서류 통과·면접 여부: 현재 상태 + 면접 기록 유무로 판단 (불합격 건도 면접까지 갔으면 집계)
+  const passedDoc = i => ['doc', 'interview', 'offer'].includes(i.status) || i.interviews.length > 0;
+  const hadInterview = i => ['interview', 'offer'].includes(i.status) || i.interviews.length > 0;
 
   function dueInfo(item) {
     const n = parse(item.next);
@@ -390,12 +616,31 @@
     return { date: n, dd, cls, label };
   }
 
+  /* ---------- 렌더 ---------- */
   function render() {
     const t = today();
-    $('subtitle').textContent = `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 ${WEEKDAY[t.getDay()]}요일 · 지원 현황을 한눈에`;
-    renderKpis();
-    renderBanner();
-    renderBoard();
+    $('subtitle').textContent = `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일 ${WEEKDAY[t.getDay()]}요일`;
+    if (yearSel !== 'all' && !yearList().includes(yearSel)) yearSel = 'all';
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    $('boardView').classList.toggle('on', view === 'board');
+    $('archiveView').classList.toggle('on', view === 'archive');
+    renderYearbar();
+    if (view === 'board') { renderKpis(); renderBanner(); renderBoard(); }
+    else renderArchive();
+  }
+
+  function renderYearbar() {
+    const tabs = [['all', '전체', items.length], ...yearList().map(y => [y, y === '미정' ? '날짜 미정' : `${y}년`, items.filter(i => yearOf(i) === y).length])];
+    $('ytabs').innerHTML = tabs.map(([k, label, n]) =>
+      `<button type="button" class="ytab ${k === yearSel ? 'on' : ''}" data-year="${esc(k)}">${esc(label)}<span class="n">${n}</span></button>`).join('');
+    const list = items.filter(inYear);
+    const joined = list.filter(i => i.joined);
+    $('ystats').innerHTML = view === 'board' ? '' : `
+      <span>지원<b>${list.length}</b></span>
+      <span>서류 통과<b>${list.filter(passedDoc).length}</b></span>
+      <span>면접<b>${list.filter(hadInterview).length}</b></span>
+      <span>합격<b>${list.filter(i => i.status === 'offer').length}</b></span>
+      ${joined.length ? `<span class="joined-tag">★ 입사 ${esc(joined.map(i => i.company).join(', '))}</span>` : ''}`;
   }
 
   const ICONS = {
@@ -406,16 +651,14 @@
   };
 
   function renderKpis() {
-    const count = s => items.filter(i => i.status === s).length;
-    const total = items.length;
-    const active = items.filter(i => ACTIVE.includes(i.status)).length;
-    const interview = count('interview');
+    const list = items.filter(inYear);
+    const count = s => list.filter(i => i.status === s).length;
     const offer = count('offer');
     const decided = offer + count('reject');
     const rows = [
-      { label: '총 지원', num: total, unit: '곳', icon: ICONS.total, fg: '#475569', bg: '#eef1f5' },
-      { label: '진행 중', num: active, unit: '곳', icon: ICONS.active, fg: 'var(--brand)', bg: 'var(--brand-soft)' },
-      { label: '면접', num: interview, unit: '곳', icon: ICONS.interview, fg: 'var(--warn)', bg: 'var(--warn-soft)' },
+      { label: '총 지원', num: list.length, unit: '곳', icon: ICONS.total, fg: '#475569', bg: '#eef1f5' },
+      { label: '진행 중', num: list.filter(i => ACTIVE.includes(i.status)).length, unit: '곳', icon: ICONS.active, fg: 'var(--brand)', bg: 'var(--brand-soft)' },
+      { label: '면접', num: count('interview'), unit: '곳', icon: ICONS.interview, fg: 'var(--warn)', bg: 'var(--warn-soft)' },
       { label: '합격', num: offer, unit: decided ? `/ 결과 ${decided}곳` : '곳', icon: ICONS.offer, fg: 'var(--ok)', bg: 'var(--ok-soft)' },
     ];
     $('kpis').innerHTML = rows.map(r => `
@@ -436,7 +679,7 @@
     $('weekCount').textContent = list.length ? `${list.length}곳` : '';
     const chips = $('chips');
     if (!list.length) {
-      chips.innerHTML = '<div class="empty">이번 주에 연락할 곳이 없어요. 여유 있는 한 주예요 🙂</div>';
+      chips.innerHTML = '<div class="empty">이번 주에 연락할 곳이 없어요.</div>';
       return;
     }
     chips.innerHTML = list.map(({ i, due }) => `
@@ -449,9 +692,7 @@
 
   function renderBoard() {
     const q = query.trim().toLowerCase();
-    const visible = q
-      ? items.filter(i => [i.company, i.role, i.contact, i.memo].some(v => (v || '').toLowerCase().includes(q)))
-      : items;
+    const visible = items.filter(i => inYear(i) && matches(i, q));
     $('board').innerHTML = STATUSES.map(s => {
       const cards = visible
         .filter(i => i.status === s.id)
@@ -477,7 +718,7 @@
     const due = s.id === 'reject' ? null : dueInfo(c);
     return `
       <div class="card" draggable="true" data-id="${esc(c.id)}" style="--accent:${s.color}" tabindex="0">
-        <div class="co">${esc(c.company)}</div>
+        <div class="co">${c.joined ? '<span class="star">★</span> ' : ''}${esc(c.company)}</div>
         ${c.role ? `<div class="role">${esc(c.role)}</div>` : ''}
         <div class="meta">
           <span class="who">${esc(c.contact || '담당자 미정')}</span>
@@ -486,7 +727,200 @@
       </div>`;
   }
 
-  /* ---------- 모달 / CRUD ---------- */
+  /* ---------- 연도별 기록 ---------- */
+  function archiveVisible() {
+    const q = query.trim().toLowerCase();
+    return items.filter(i => inYear(i) && matches(i, q))
+      .sort((a, b) => (b.applied || '0').localeCompare(a.applied || '0') || b.updated - a.updated);
+  }
+
+  function renderArchive() {
+    const list = archiveVisible();
+    if (!list.some(i => i.id === selId)) selId = list[0]?.id || null;
+    renderArchiveList(list);
+    if (detailFor !== selId || !$('detail').firstElementChild) renderDetail();
+  }
+
+  function renderArchiveList(list = archiveVisible()) {
+    const el = $('alist');
+    if (!list.length) {
+      el.innerHTML = `<div class="col-empty">${query.trim() ? '검색 결과가 없어요' : '아직 기록이 없어요.<br>오른쪽 위 "+ 지원 추가"로 시작하세요'}</div>`;
+      return;
+    }
+    let html = '', lastYear = null;
+    for (const i of list) {
+      const y = yearOf(i);
+      if (y !== lastYear) {
+        const n = list.filter(x => yearOf(x) === y).length;
+        html += `<div class="agroup">${y === '미정' ? '날짜 미정' : y + '년'} · ${n}곳</div>`;
+        lastYear = y;
+      }
+      const s = ST[i.status];
+      const cnt = [i.coverLetters.length ? `자소서 ${i.coverLetters.length}` : '', i.interviews.length ? `면접 ${i.interviews.length}` : ''].filter(Boolean).join(' · ');
+      html += `
+        <button type="button" class="aitem ${i.id === selId ? 'on' : ''}" data-sel="${esc(i.id)}">
+          <div class="r1"><span class="co">${i.joined ? '<span class="star">★</span> ' : ''}${esc(i.company || '(회사 이름 없음)')}</span>
+            <span class="spill" style="color:${s.color};background:${s.soft}">${s.name}</span></div>
+          <div class="r2"><span class="rl">${esc(i.role || '직무 미입력')}${i.applied ? ' · ' + fmtFull(i.applied).slice(5) : ''}</span><span class="cnts">${cnt}</span></div>
+        </button>`;
+    }
+    el.innerHTML = html;
+  }
+
+  const countChars = s => ({ all: [...s].length, noSpace: [...s.replace(/\s/g, '')].length });
+  function countHTML(c) {
+    const n = countChars(c.a);
+    const over = c.limit && n.all > c.limit;
+    return `공백 포함 <b class="${over ? 'over' : ''}">${n.all.toLocaleString()}</b>${c.limit ? ` / ${Number(c.limit).toLocaleString()}자` : '자'} · 공백 제외 ${n.noSpace.toLocaleString()}자`;
+  }
+
+  function renderDetail() {
+    const it = items.find(x => x.id === selId);
+    detailFor = selId;
+    const el = $('detail');
+    if (!it) {
+      el.innerHTML = '<div class="empty-detail"><div><b>선택된 기록이 없어요</b><br>왼쪽 목록에서 회사를 고르거나 새로 추가하세요.</div></div>';
+      return;
+    }
+    const opt = STATUSES.map(s => `<option value="${s.id}" ${s.id === it.status ? 'selected' : ''}>${s.name}</option>`).join('');
+    el.innerHTML = `
+      <div class="d-head">
+        <input class="d-company" data-f="company" value="${esc(it.company)}" placeholder="회사 이름" maxlength="40" aria-label="회사 이름">
+        <label class="joined-toggle ${it.joined ? 'on' : ''}"><input type="checkbox" data-f="joined" ${it.joined ? 'checked' : ''}> ★ 입사한 회사</label>
+      </div>
+      <div class="d-grid">
+        <div class="field"><label>상태</label><select data-f="status">${opt}</select></div>
+        <div class="field"><label>지원 직무</label><input data-f="role" value="${esc(it.role)}" maxlength="40"></div>
+        <div class="field"><label title="이 날짜의 연도로 분류돼요">지원일 · 연도 기준</label><input type="date" data-f="applied" value="${esc(it.applied)}"></div>
+        <div class="field"><label>담당자</label><input data-f="contact" value="${esc(it.contact)}" maxlength="30"></div>
+        <div class="field"><label>담당자 연락처</label><input data-f="email" value="${esc(it.email)}" maxlength="60"></div>
+        <div class="field"><label>다음 연락할 날</label><input type="date" data-f="next" value="${esc(it.next)}"></div>
+      </div>
+
+      <section class="sec">
+        <div class="sec-h"><h3>서류 · 자기소개서</h3><span class="sub">${it.coverLetters.length}문항</span></div>
+        ${it.coverLetters.map((c, k) => `
+          <div class="qa" data-qa="${k}">
+            <div class="qa-top">
+              <span class="num">Q${k + 1}</span>
+              <input class="q" data-c="${k}" data-k="q" value="${esc(c.q)}" placeholder="문항 (예: 지원 동기 및 입사 후 포부)">
+              <label class="lim">제한 <input type="number" min="0" step="50" data-c="${k}" data-k="limit" value="${esc(c.limit)}" placeholder="-">자</label>
+              <button type="button" class="x" data-act="del-cl" data-i="${k}" title="문항 삭제">삭제</button>
+            </div>
+            <textarea data-c="${k}" data-k="a" placeholder="제출했던 답변을 붙여 넣으세요">${esc(c.a)}</textarea>
+            <div class="qa-foot">${countHTML(c)}</div>
+          </div>`).join('')}
+        <button type="button" class="addrow" data-act="add-cl">+ 자소서 문항 추가</button>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h3>면접 기록</h3><span class="sub">${it.interviews.length}회</span></div>
+        ${it.interviews.map((v, k) => `
+          <div class="qa">
+            <div class="qa-top">
+              <span class="num">${k + 1}</span>
+              <input class="q" data-iv="${k}" data-k="round" value="${esc(v.round)}" placeholder="차수·형식 (예: 1차 실무면접, 인적성, PT)">
+              <input type="date" class="mini" data-iv="${k}" data-k="date" value="${esc(v.date)}" aria-label="면접일">
+              <button type="button" class="x" data-act="del-iv" data-i="${k}" title="면접 기록 삭제">삭제</button>
+            </div>
+            <div class="sublabel">받은 질문 · 내 답변</div>
+            <textarea data-iv="${k}" data-k="questions" placeholder="- 질문&#10;  → 내 답변">${esc(v.questions)}</textarea>
+            <div class="sublabel">분위기 · 후기 · 아쉬운 점</div>
+            <textarea class="short" data-iv="${k}" data-k="review">${esc(v.review)}</textarea>
+          </div>`).join('')}
+        <button type="button" class="addrow" data-act="add-iv">+ 면접 기록 추가</button>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h3>회고 · 메모</h3></div>
+        <textarea class="memo" data-f="memo" placeholder="결과, 배운 점, 다음에 다르게 할 것">${esc(it.memo)}</textarea>
+      </section>
+
+      <div class="d-foot">
+        <button type="button" class="btn danger" data-act="del-item">이 기록 삭제</button>
+        <div class="spacer"></div>
+        <span class="saved" id="savedState">입력하면 자동 저장돼요</span>
+      </div>`;
+    el.querySelectorAll('textarea').forEach(autoGrow);
+  }
+
+  function autoGrow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+
+  /* 자동 저장 */
+  let saveTimer = null;
+  function scheduleSave() {
+    const s = $('savedState'); if (s) s.textContent = '저장 중…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 400);
+  }
+  function flushSave() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    const ok = persist();
+    const s = $('savedState');
+    if (s) { const n = new Date(); s.textContent = ok ? `저장됨 ${pad(n.getHours())}:${pad(n.getMinutes())}` : '저장 실패 — 백업하세요'; }
+  }
+  window.addEventListener('beforeunload', flushSave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+
+  function onDetailEdit(e) {
+    const el = e.target;
+    const it = items.find(x => x.id === detailFor);
+    if (!it || !el.dataset) return;
+    if (el.type === 'date' && e.type === 'input') return;   // 날짜는 입력이 끝난 뒤(change)에만 반영
+    const val = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.dataset.f) {
+      it[el.dataset.f] = val;
+      if (el.dataset.f === 'joined') el.closest('.joined-toggle').classList.toggle('on', val);
+    } else if (el.dataset.c != null && el.dataset.c !== '') {
+      const c = it.coverLetters[+el.dataset.c]; if (!c) return;
+      c[el.dataset.k] = el.dataset.k === 'limit' ? (parseInt(val, 10) || '') : val;
+      el.closest('.qa').querySelector('.qa-foot').innerHTML = countHTML(c);
+    } else if (el.dataset.iv != null && el.dataset.iv !== '') {
+      const v = it.interviews[+el.dataset.iv]; if (!v) return;
+      v[el.dataset.k] = val;
+    } else return;
+    it.updated = Date.now();
+    if (el.tagName === 'TEXTAREA') autoGrow(el);
+    scheduleSave();
+    // 지원일을 바꿔서 다른 연도로 넘어가면 그 연도 탭으로 따라감
+    if (el.dataset.f === 'applied' && yearSel !== 'all' && yearOf(it) !== yearSel) { yearSel = yearOf(it); setPref(YEAR_KEY, yearSel); }
+    renderYearbar();
+    renderArchiveList();
+  }
+  $('detail').addEventListener('input', onDetailEdit);
+  $('detail').addEventListener('change', onDetailEdit);
+
+  $('detail').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const it = items.find(x => x.id === detailFor);
+    if (!it) return;
+    const act = b.dataset.act, k = +b.dataset.i;
+    if (act === 'add-cl' || act === 'add-iv') {
+      if (act === 'add-cl') it.coverLetters.push({ q: '', a: '', limit: '' });
+      else it.interviews.push({ round: `${it.interviews.length + 1}차 면접`, date: '', questions: '', review: '' });
+      it.updated = Date.now(); persist(); renderDetail(); renderArchiveList();
+      const sel = act === 'add-cl' ? '[data-c][data-k="q"]' : '[data-iv][data-k="questions"]';
+      const all = $('detail').querySelectorAll(sel);
+      const last = all[all.length - 1];
+      if (last) { last.scrollIntoView({ block: 'center', behavior: 'smooth' }); last.focus({ preventScroll: true }); }
+      return;
+    }
+    if (act === 'del-cl' || act === 'del-iv') {
+      const arr = act === 'del-cl' ? it.coverLetters : it.interviews;
+      const target = arr[k]; if (!target) return;
+      const hasText = Object.values(target).some(v => String(v).trim());
+      if (hasText && !confirm(act === 'del-cl' ? `Q${k + 1} 문항을 삭제할까요?` : `${target.round || k + 1 + '번째'} 기록을 삭제할까요?`)) return;
+      flushSave();
+      arr.splice(k, 1); it.updated = Date.now(); persist(); renderDetail(); renderArchiveList();
+      showToast('삭제했어요', true, () => { arr.splice(k, 0, target); persist(); renderDetail(); renderArchiveList(); });
+      return;
+    }
+    if (act === 'del-item') deleteItem(it);
+  });
+
+  /* ---------- 모달 (기본 정보 추가·수정) ---------- */
   const form = $('form');
   const overlay = $('overlay');
   let editingId = null;
@@ -497,13 +931,14 @@
     const it = id ? items.find(x => x.id === id) : null;
     $('formTitle').textContent = it ? '지원 정보 수정' : '지원 추가';
     $('delBtn').style.visibility = it ? 'visible' : 'hidden';
+    $('openDetailBtn').style.display = it ? '' : 'none';
     $('f-company').value = it?.company || '';
     $('f-role').value = it?.role || '';
     $('f-status').value = it?.status || presetStatus || 'applied';
     $('f-contact').value = it?.contact || '';
     $('f-email').value = it?.email || '';
-    $('f-applied').value = it?.applied || toISO(today());
-    $('f-next').value = it ? (it.next || '') : toISO(addDays(today(), 7));
+    $('f-applied').value = it ? it.applied : toISO(today());
+    $('f-next').value = it ? (it.next || '') : (view === 'board' ? toISO(addDays(today(), 7)) : '');
     $('f-memo').value = it?.memo || '';
     $('f-company-wrap').classList.remove('invalid');
     overlay.classList.add('open');
@@ -526,42 +961,64 @@
       memo: $('f-memo').value.trim(),
       updated: Date.now(),
     };
+    let target;
     if (editingId) {
-      items = items.map(x => x.id === editingId ? { ...x, ...data } : x);
+      target = items.find(x => x.id === editingId);
+      Object.assign(target, data);
       showToast(`'${company}' 정보를 수정했어요`, false);
     } else {
-      items.push({ id: 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data });
+      target = normalize({ id: newId(), ...data });
+      items.push(target);
       showToast(`'${company}'을(를) 추가했어요`, false);
     }
+    if (yearSel !== 'all' && yearOf(target) !== yearSel) { yearSel = yearOf(target); setPref(YEAR_KEY, yearSel); }
+    if (view === 'archive') { selId = target.id; detailFor = null; query = ''; $('search').value = ''; }
     persist(); closeForm(); render();
+    if (view === 'archive' && !editingId) $('detail').scrollTop = 0;
   });
 
-  $('delBtn').addEventListener('click', () => {
-    const it = items.find(x => x.id === editingId);
-    if (!it) return;
-    if (!confirm(`'${it.company}' 항목을 삭제할까요?`)) return;
+  function deleteItem(it) {
+    if (!confirm(`'${it.company || '이름 없는'}' 기록을 삭제할까요?\n자소서·면접 기록도 함께 지워집니다.`)) return;
+    flushSave();
     const snapshot = items.slice();
     items = items.filter(x => x.id !== it.id);
-    persist(); closeForm(); render();
-    showToast(`'${it.company}'을(를) 삭제했어요`, true, () => { items = snapshot; persist(); render(); });
+    persist(); closeForm(); detailFor = null; render();
+    showToast(`'${it.company}'을(를) 삭제했어요`, true, () => { items = snapshot; selId = it.id; detailFor = null; persist(); render(); });
+  }
+  $('delBtn').addEventListener('click', () => { const it = items.find(x => x.id === editingId); if (it) deleteItem(it); });
+  $('openDetailBtn').addEventListener('click', () => {
+    const id = editingId; closeForm();
+    view = 'archive'; setPref(VIEW_KEY, view); selId = id; detailFor = null;
+    const it = items.find(x => x.id === id);
+    if (it && yearSel !== 'all' && yearOf(it) !== yearSel) yearSel = 'all';
+    query = ''; $('search').value = '';
+    render();
   });
 
   $('cancelBtn').addEventListener('click', closeForm);
   overlay.addEventListener('mousedown', e => { if (e.target === overlay) closeForm(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeForm(); });
-  $('f-company').addEventListener('input', () => $('f-company-wrap').classList.remove('invalid'));
-
-  $('addBtn').addEventListener('click', () => openForm());
-  $('resetBtn').addEventListener('click', () => {
-    if (!confirm('현재 데이터를 지우고 예시 데이터로 되돌릴까요?')) return;
-    const snapshot = items.slice();
-    items = sampleData(); persist(); render();
-    showToast('예시 데이터로 초기화했어요', true, () => { items = snapshot; persist(); render(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (overlay.classList.contains('open')) closeForm(); $('dataMenu').classList.remove('open'); }
   });
-  $('search').addEventListener('input', e => { query = e.target.value; renderBoard(); });
+  $('f-company').addEventListener('input', () => $('f-company-wrap').classList.remove('invalid'));
+  $('addBtn').addEventListener('click', () => openForm());
+  $('search').addEventListener('input', e => { query = e.target.value; view === 'board' ? renderBoard() : renderArchive(); });
 
-  /* 카드·칩 클릭 (이벤트 위임) */
-  document.addEventListener('click', e => {
+  /* 화면 전환, 연도 탭, 목록 선택 */
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    flushSave(); view = b.dataset.view; setPref(VIEW_KEY, view); detailFor = null; render();
+  }));
+  $('ytabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-year]'); if (!b) return;
+    flushSave(); yearSel = b.dataset.year; setPref(YEAR_KEY, yearSel); render();
+  });
+  $('alist').addEventListener('click', e => {
+    const b = e.target.closest('[data-sel]'); if (!b) return;
+    flushSave(); selId = b.dataset.sel; renderArchive(); $('detail').scrollTop = 0;
+  });
+
+  /* 보드의 카드·칩 클릭 (이벤트 위임) */
+  $('boardView').addEventListener('click', e => {
     const done = e.target.closest('[data-done]');
     if (done) {
       e.stopPropagation();
@@ -578,9 +1035,9 @@
     const el = e.target.closest('.card, .chip');
     if (el && el.dataset.id) openForm(el.dataset.id);
   });
-  document.addEventListener('keydown', e => {
+  $('boardView').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const el = e.target.closest?.('.card, .chip');
+    const el = e.target.closest('.card, .chip');
     if (el && el.dataset.id) openForm(el.dataset.id);
   });
 
@@ -620,9 +1077,109 @@
       const from = it.status;
       it.status = to; it.updated = Date.now();
       persist(); render();
-      const name = STATUSES.find(s => s.id === to).name;
-      showToast(`'${it.company}' → ${name}`, true, () => { it.status = from; persist(); render(); });
+      showToast(`'${it.company}' → ${ST[to].name}`, true, () => { it.status = from; persist(); render(); });
     }
+  });
+
+  /* ---------- 데이터 메뉴: 백업·복원·초기화 ---------- */
+  const menu = $('dataMenu');
+  $('dataBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    menu.classList.toggle('open');
+    if (menu.classList.contains('open')) {
+      const bytes = (JSON.stringify(items).length * 2) / 1024 / 1024;
+      const last = Number(getPref(BACKUP_KEY, 0));
+      $('dataInfo').innerHTML = `${items.length}건 · 약 ${bytes < 0.01 ? '0.01' : bytes.toFixed(2)}MB 사용 (브라우저 한도 약 5MB)<br>마지막 백업: ${last ? new Date(last).toLocaleString('ko-KR') : '<b class="warn">없음</b>'}`;
+    }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#dataMenu')) menu.classList.remove('open'); });
+
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const stamp = () => toISO(today()).replace(/-/g, '');
+
+  $('exportJson').addEventListener('click', () => {
+    flushSave();
+    download(`취업기록_백업_${stamp()}.json`,
+      JSON.stringify({ app: 'job-board', version: 2, exportedAt: new Date().toISOString(), items }, null, 2), 'application/json');
+    setPref(BACKUP_KEY, String(Date.now()));
+    menu.classList.remove('open');
+    showToast('백업 파일을 내려받았어요. 안전한 곳(클라우드 등)에 보관하세요', false);
+  });
+
+  $('exportTxt').addEventListener('click', () => {
+    flushSave();
+    const line = '─'.repeat(40);
+    const out = [`취업 지원 기록 (${toISO(today())} 기준)`, ''];
+    for (const y of yearList()) {
+      const list = items.filter(i => yearOf(i) === y).sort((a, b) => (a.applied || '').localeCompare(b.applied || ''));
+      out.push(`■ ${y === '미정' ? '날짜 미정' : y + '년'} — ${list.length}곳`, '');
+      for (const i of list) {
+        out.push(line, `${i.joined ? '★ ' : ''}${i.company}${i.role ? ' / ' + i.role : ''}  [${ST[i.status].name}]`);
+        if (i.applied) out.push(`지원일: ${fmtFull(i.applied)}`);
+        if (i.contact || i.email) out.push(`담당자: ${[i.contact, i.email].filter(Boolean).join(', ')}`);
+        i.coverLetters.forEach((c, k) => {
+          const n = countChars(c.a);
+          out.push('', `[자소서 Q${k + 1}] ${c.q}${c.limit ? ` (${c.limit}자 제한)` : ''}`, c.a, `(공백 포함 ${n.all}자 / 제외 ${n.noSpace}자)`);
+        });
+        i.interviews.forEach(v => {
+          out.push('', `[면접] ${v.round}${v.date ? ' · ' + fmtFull(v.date) : ''}`);
+          if (v.questions) out.push(v.questions);
+          if (v.review) out.push(`후기: ${v.review}`);
+        });
+        if (i.memo) out.push('', `[회고·메모] ${i.memo}`);
+        out.push('');
+      }
+    }
+    download(`취업기록_${stamp()}.txt`, out.join('\n'), 'text/plain;charset=utf-8');
+    menu.classList.remove('open');
+  });
+
+  $('importBtn').addEventListener('click', () => { menu.classList.remove('open'); $('importFile').click(); });
+  $('importFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let incoming;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const arr = Array.isArray(parsed) ? parsed : parsed && parsed.items;
+      if (!Array.isArray(arr)) throw new Error('형식');
+      incoming = arr.filter(x => x && typeof x.company === 'string').map(normalize);
+    } catch (err) {
+      alert('이 파일을 읽을 수 없어요. 이 앱에서 내보낸 백업(.json) 파일인지 확인해 주세요.');
+      return;
+    }
+    const ids = new Set(items.map(i => i.id));
+    const dup = incoming.filter(i => ids.has(i.id)).length;
+    if (!confirm(`${incoming.length}건을 가져옵니다.\n새 항목 ${incoming.length - dup}건은 추가되고, 같은 항목 ${dup}건은 파일 내용으로 바뀝니다.\n계속할까요?`)) return;
+    flushSave();
+    const snapshot = items.slice();
+    const map = new Map(items.map(i => [i.id, i]));
+    incoming.forEach(i => map.set(i.id, i));
+    items = [...map.values()];
+    persist(); detailFor = null; render();
+    showToast(`${incoming.length}건을 가져왔어요`, true, () => { items = snapshot; detailFor = null; persist(); render(); });
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    menu.classList.remove('open');
+    if (!confirm('현재 데이터를 지우고 예시 데이터로 되돌릴까요?')) return;
+    const snapshot = items.slice();
+    items = sampleData(); persist(); detailFor = null; render();
+    showToast('예시 데이터로 초기화했어요', true, () => { items = snapshot; detailFor = null; persist(); render(); });
+  });
+  $('clearBtn').addEventListener('click', () => {
+    menu.classList.remove('open');
+    if (!confirm('모든 기록을 지우고 빈 상태로 시작할까요?\n(지운 직후에는 되돌리기 가능)')) return;
+    const snapshot = items.slice();
+    items = []; persist(); yearSel = 'all'; detailFor = null; render();
+    showToast('모든 기록을 지웠어요', true, () => { items = snapshot; detailFor = null; persist(); render(); });
   });
 
   /* ---------- 토스트 ---------- */
@@ -633,7 +1190,7 @@
     undoFn = undoable ? fn : null;
     $('toast').classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 4000);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), undoable ? 5000 : 3500);
   }
   $('toastUndo').addEventListener('click', () => {
     if (undoFn) undoFn();
@@ -642,9 +1199,9 @@
   });
 
   /* 다른 탭에서 바뀐 내용 반영, 자정이 지나면 D-day 갱신 */
-  window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { items = load(); render(); } });
+  window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { items = load(); detailFor = null; render(); } });
   let lastDay = toISO(today());
-  setInterval(() => { const d = toISO(today()); if (d !== lastDay) { lastDay = d; render(); } }, 60000);
+  setInterval(() => { const d = toISO(today()); if (d !== lastDay) { lastDay = d; if (view === 'board') render(); } }, 60000);
 
   render();
 })();
