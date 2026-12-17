@@ -280,7 +280,7 @@
                    border-radius: 8px; padding: 5px 10px; cursor: pointer; user-select: none; }
   .joined-toggle input { display: none; }
   .joined-toggle.on { background: #fff7e0; border-color: #f5d27a; color: #a86500; }
-  .d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin-top: 10px; }
+  .d-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 12px; margin-top: 10px; }
   .d-grid .field { min-width: 0; }
   .d-grid .field input, .d-grid .field select { padding: 6px 9px; width: 100%; min-width: 0; }
   .sec { margin-top: 20px; }
@@ -447,6 +447,15 @@
     { id: 'reject',    name: '불합격',    color: '#8b8b95', soft: '#f1f1f3' },
   ];
   const ST = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+  // 도달 단계: 불합격으로 끝났어도 어디까지 갔는지 남겨 통계에 반영
+  const REACH = [
+    { id: '',      name: '상태 기준' },
+    { id: 'doc',   name: '서류 통과' },
+    { id: 'test',  name: '필기·인적성' },
+    { id: 'int1',  name: '1차 면접' },
+    { id: 'final', name: '최종 면접' },
+  ];
+  const RCH = Object.fromEntries(REACH.map(r => [r.id, r]));
   const ACTIVE = ['applied', 'doc', 'interview'];
   const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -484,6 +493,7 @@
       next: parse(x.next) ? x.next : '',
       memo: str(x.memo),
       joined: !!x.joined,
+      reached: RCH[x.reached] ? x.reached : '',
       coverLetters: (Array.isArray(x.coverLetters) ? x.coverLetters : [])
         .map(c => ({ q: str(c && c.q), a: str(c && c.a), limit: parseInt(c && c.limit, 10) || '' })),
       interviews: (Array.isArray(x.interviews) ? x.interviews : [])
@@ -600,9 +610,9 @@
     ...i.coverLetters.flatMap(c => [c.q, c.a]),
     ...i.interviews.flatMap(v => [v.round, v.questions, v.review]),
   ].some(v => (v || '').toLowerCase().includes(q));
-  // 서류 통과·면접 여부: 현재 상태 + 면접 기록 유무로 판단 (불합격 건도 면접까지 갔으면 집계)
-  const passedDoc = i => ['doc', 'interview', 'offer'].includes(i.status) || i.interviews.length > 0;
-  const hadInterview = i => ['interview', 'offer'].includes(i.status) || i.interviews.length > 0;
+  // 서류 통과·면접 여부: 현재 상태 + 도달 단계 + 면접 기록 유무로 판단 (불합격 건도 면접까지 갔으면 집계)
+  const passedDoc = i => ['doc', 'interview', 'offer'].includes(i.status) || !!i.reached || i.interviews.length > 0;
+  const hadInterview = i => ['interview', 'offer'].includes(i.status) || ['int1', 'final'].includes(i.reached) || i.interviews.length > 0;
 
   function dueInfo(item) {
     const n = parse(item.next);
@@ -760,7 +770,7 @@
       html += `
         <button type="button" class="aitem ${i.id === selId ? 'on' : ''}" data-sel="${esc(i.id)}">
           <div class="r1"><span class="co">${i.joined ? '<span class="star">★</span> ' : ''}${esc(i.company || '(회사 이름 없음)')}</span>
-            <span class="spill" style="color:${s.color};background:${s.soft}">${s.name}</span></div>
+            <span class="spill" style="color:${s.color};background:${s.soft}">${s.name}${i.reached && i.status === 'reject' ? ' · ' + RCH[i.reached].name : ''}</span></div>
           <div class="r2"><span class="rl">${esc(i.role || '직무 미입력')}${i.applied ? ' · ' + fmtFull(i.applied).slice(5) : ''}</span><span class="cnts">${cnt}</span></div>
         </button>`;
     }
@@ -790,6 +800,7 @@
       </div>
       <div class="d-grid">
         <div class="field"><label>상태</label><select data-f="status">${opt}</select></div>
+        <div class="field"><label title="불합격이어도 어디까지 갔는지 기록하면 서류 통과·면접 통계에 반영돼요">도달 단계</label><select data-f="reached">${REACH.map(r => `<option value="${r.id}" ${r.id === it.reached ? 'selected' : ''}>${r.name}</option>`).join('')}</select></div>
         <div class="field"><label>지원 직무</label><input data-f="role" value="${esc(it.role)}" maxlength="40"></div>
         <div class="field"><label title="이 날짜의 연도로 분류돼요">지원일 · 연도 기준</label><input type="date" data-f="applied" value="${esc(it.applied)}"></div>
         <div class="field"><label>담당자</label><input data-f="contact" value="${esc(it.contact)}" maxlength="30"></div>
@@ -1120,7 +1131,7 @@
       const list = items.filter(i => yearOf(i) === y).sort((a, b) => (a.applied || '').localeCompare(b.applied || ''));
       out.push(`■ ${y === '미정' ? '날짜 미정' : y + '년'} — ${list.length}곳`, '');
       for (const i of list) {
-        out.push(line, `${i.joined ? '★ ' : ''}${i.company}${i.role ? ' / ' + i.role : ''}  [${ST[i.status].name}]`);
+        out.push(line, `${i.joined ? '★ ' : ''}${i.company}${i.role ? ' / ' + i.role : ''}  [${ST[i.status].name}${i.reached ? ' · 도달: ' + RCH[i.reached].name : ''}]`);
         if (i.applied) out.push(`지원일: ${fmtFull(i.applied)}`);
         if (i.contact || i.email) out.push(`담당자: ${[i.contact, i.email].filter(Boolean).join(', ')}`);
         i.coverLetters.forEach((c, k) => {
